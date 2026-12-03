@@ -291,7 +291,6 @@
 
   const TYPE = utf8("type.googleapis.com/");
   let ANYV = 0;
-  let DBG_NAMES = [];
   function anyName(b, s, e) {
     if (b[s] !== 0x0a) return null;
     const l = rv(b, s + 1, e);
@@ -301,9 +300,7 @@
     const t = ascii(b, p, p + l);
     if (!t) return null;
     ANYV = p + l;
-    const nm = t.slice(Math.max(t.lastIndexOf("."), t.lastIndexOf("/")) + 1);
-    if (DBG_NAMES.indexOf(nm) < 0) DBG_NAMES.push(nm);
-    return nm;
+    return t.slice(Math.max(t.lastIndexOf("."), t.lastIndexOf("/")) + 1);
   }
 
   let MARK = {}, ALL = [];
@@ -370,14 +367,12 @@
   }
   function tabFix(b, x) {
     if (anyName(b, x.vs, x.e) !== "GetTabListRsp") return null;
-    console.log("txvideo-dbg: tabFix hit");
     const rest = parse(b, ANYV, x.e);
     const v = rest && rest.find(r => r.f === 2 && r.w === 2);
     if (!v) return null;
     const vf = parse(b, v.vs, v.e);
     if (!vf) return null;
     const items = vf.filter(r => r.f === 1 && r.w === 2), drop = new Set();
-    const seen = [];
     for (const it of items) {
       const ik = parse(b, it.vs, it.e);
       if (!ik) return null;
@@ -389,10 +384,8 @@
           if (k1) key = ascii(b, k1.vs, k1.e) || "";
         }
       }
-      seen.push(key + "|" + title);
       if (TAB_DROP_KEYS.indexOf(key) >= 0 || TAB_DROP_TITLES.indexOf(title) >= 0) drop.add(it);
     }
-    console.log("txvideo-dbg: tabFix seen=[" + seen.join(", ") + "] drop=" + drop.size);
     if (!drop.size) return null;
     const edits = new Map();
     let idx = 0;
@@ -754,7 +747,6 @@
       if (!j) continue;
       if (key === SIMPLE_KEY) found = true;
       const js = text(u8, j.vs, j.e), nj = js ? AB_PATCH[key](js) : null;
-      console.log("txvideo-dbg: ab key=" + key + " patched=" + !!nj);
       if (!nj) continue;
       const vm = new Map();
       vm.set(j, lenField(1, utf8(nj)));
@@ -769,51 +761,29 @@
     return gz ? gzip(out) : out;
   }
 
-  function scanNames(b, needle, maxLen) {
-    const out = [], nb = utf8(needle);
-    for (let p = 0; (p = find(b, nb, p, b.length)) >= 0; p += nb.length) {
-      let s = "";
-      for (let i = p; i < Math.min(b.length, p + maxLen); i++) {
-        const c = b[i];
-        if (c < 32 || c > 126) break;
-        s += String.fromCharCode(c);
-      }
-      if (s && out.indexOf(s) < 0) out.push(s);
-    }
-    return out;
-  }
-
   function main() {
     const url = $request.url || "", host = (url.split("/")[2] || "").split(":")[0];
     const isResp = typeof $response !== "undefined" && $response !== null;
-
-    console.log("txvideo-dbg: " + (isResp ? "resp" : "req") + " host=" + host + " url=" + url.slice(0, 120));
-    DBG_NAMES = [];
     try {
       if (!isResp) {
         const b = host === "i.video.qq.com" ? toU8($request.body) : null;
-        if (b && b.length) console.log("txvideo-dbg: scan funcs=[" + scanNames(b, "/trpc.", 90).join(",") + "]");
         const r = b && b.length ? onTrpcRequest(b) : null;
-        console.log("txvideo-dbg: req body=" + (b ? b.length : -1) + " patched=" + (r ? r.length : -1));
         $done(r ? { body: r } : {});
         return;
       }
       if (host === "rdelivery.qq.com") {
         const s = typeof $response.body === "string" ? $response.body : "";
         const o = /"tab_gray"\s*:\s*true/.test(s) ? s.replace(/("tab_gray"\s*:\s*)true/, "$1false") : null;
-        console.log("txvideo-dbg: rdelivery len=" + s.length + " patched=" + !!o);
         $done(o ? { body: o } : {});
         return;
       }
       const b = toU8($response.body);
-      if (host === "i.video.qq.com" && b && b.length) console.log("txvideo-dbg: scan types=[" + scanNames(b, "type.googleapis.com/", 120).join(",") + "]");
       let r = null;
       if (b && b.length) {
         if (host === "i.video.qq.com") r = onTrpcResponse(b);
         else if (host === "iacc.qq.com") r = onJce(b);
         else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) r = onAbConfig(b);
       }
-      console.log("txvideo-dbg: resp host=" + host + " body=" + (b ? b.length : -1) + " patched=" + (r ? r.length : -1) + " types=[" + DBG_NAMES.join(",") + "]");
       $done(r ? { body: r } : {});
     } catch (e) {
       console.log("txvideo-ad-clean: " + e);
