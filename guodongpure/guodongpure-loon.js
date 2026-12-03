@@ -1,12 +1,13 @@
-// GuoDongPure for Loon — 果冻宝盒接口响应过滤 v0.2
+// GuoDongPure for Loon — 果冻宝盒接口响应过滤 v0.3
 // 覆盖 getWidget / getPages / getTemplate / getEvent 四个接口。
-// 递归扫描响应 JSON：任何一层数组里，元素带 key 字段且命中推广关键词的，整条删掉。
-// 仍会把每个接口看到的 widget key 打到 Loon 脚本日志（过滤 [GuoDongPure] 查看），
-// 拿到真实 key 清单后换成精确名单。
+// 递归扫描响应 JSON：元素带 key 字段且命中精确名单或推广关键词的，整条删掉。
+// 仍会把每个接口看到的 widget key 打到 Loon 脚本日志（过滤 [GuoDongPure] 查看）。
 const BLOCK_WORDS = ['banner', 'packet', 'activity', 'insert_ad', 'splash', 'float', 'popup', 'redpacket'];
+const BLOCK_KEYS = ['personal_center'];
 
 function isBlocked(key) {
   if (typeof key !== 'string') return false;
+  if (BLOCK_KEYS.indexOf(key) !== -1) return true;
   const k = key.toLowerCase();
   return BLOCK_WORDS.some(w => k.indexOf(w) !== -1);
 }
