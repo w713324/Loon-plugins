@@ -1,12 +1,12 @@
 #!name=GuoDongPure 果冻宝盒净化（Loon 版）
-#!desc=v0.1 试探版：拦友盟广告域名 + 过滤 getWidget 下发的推广 widget，并把 widget key 打到脚本日志供下一版写死名单。需要开启 MITM 并信任证书。
+#!desc=v0.2：拦友盟广告域名 + 对 getWidget/getPages/getTemplate/getEvent 四个接口做递归 widget 过滤，并把看到的 widget key 打到脚本日志供写死精确名单。需要开启 MITM 并信任证书。
 #!author=Muse (for Zhu)
 
 [Rule]
 DOMAIN,dsp.ads.umeng.com,REJECT
 
 [Script]
-http-response ^https?:\/\/(app|proxy)\.guodongbaohe\.com\/app\/getWidget script-path=https://raw.githubusercontent.com/w713324/Loon-plugins/main/guodongpure/guodongpure-loon.js, requires-body=true, tag=GuoDongPure-widget过滤
+http-response ^https?:\/\/(app|proxy)\.guodongbaohe\.com\/app\/(getWidget|getPages|getTemplate|getEvent) script-path=https://raw.githubusercontent.com/w713324/Loon-plugins/main/guodongpure/guodongpure-loon.js, requires-body=true, tag=GuoDongPure-接口过滤
 
 [MITM]
 hostname = app.guodongbaohe.com, proxy.guodongbaohe.com
