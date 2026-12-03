@@ -1,7 +1,8 @@
-// GuoDongPure for Loon — 果冻宝盒接口响应过滤 v0.3
+// GuoDongPure for Loon — 果冻宝盒接口响应过滤 v0.4
 // 覆盖 getWidget / getPages / getTemplate / getEvent 四个接口。
 // 递归扫描响应 JSON：元素带 key 字段且命中精确名单或推广关键词的，整条删掉。
-// 仍会把每个接口看到的 widget key 打到 Loon 脚本日志（过滤 [GuoDongPure] 查看）。
+// 看过/删过的 key 会用 $persistentStore 累积，每次运行把全量清单打成一行日志
+// （[GuoDongPure] ALL keys: ...），只需回传最后那一行即可对齐全部 key。
 const BLOCK_WORDS = ['banner', 'packet', 'activity', 'insert_ad', 'splash', 'float', 'popup', 'redpacket'];
 const BLOCK_KEYS = ['personal_center'];
 
@@ -39,7 +40,14 @@ try {
   }
 
   const out = walk(obj);
+  let store = { seen: [], removed: [] };
+  try { store = JSON.parse($persistentStore.read('gdp_keys') || '{"seen":[],"removed":[]}'); } catch (e2) {}
+  for (const k of seen) if (store.seen.indexOf(k) === -1) store.seen.push(k);
+  for (const k of removed) if (store.removed.indexOf(k) === -1) store.removed.push(k);
+  try { $persistentStore.write(JSON.stringify(store), 'gdp_keys'); } catch (e3) {}
   console.log('[GuoDongPure] ' + ep + ' keys: ' + (seen.join(', ') || '(none)'));
+  console.log('[GuoDongPure] ALL keys: ' + store.seen.join(', '));
+  console.log('[GuoDongPure] ALL removed: ' + store.removed.join(', '));
   if (removed.length > 0) {
     console.log('[GuoDongPure] ' + ep + ' removed: ' + removed.join(', '));
     $done({ body: JSON.stringify(out) });
