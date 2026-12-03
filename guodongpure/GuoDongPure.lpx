@@ -1,5 +1,5 @@
 #!name=GuoDongPure 果冻宝盒净化（Loon 版）
-#!desc=v0.5：拦友盟广告域名 + 四个接口递归 widget 过滤；精确名单已含 personal_center、mine_activity_test、mine_slides、contact_us；key 清单持久累积，日志看 ALL keys 一行。需要开启 MITM 并信任证书。
+#!desc=v1.0 名单版：拦友盟广告域名 + 四个接口递归 widget 过滤；精确名单已按真机日志写死（我的页五项 + 首页轮播/弹窗/悬浮/信息流广告/活动区 + 发圈轮播），mine_zujian 身份未明故意保留。需要开启 MITM 并信任证书。
 #!author=Muse (for Zhu)
 
 [Rule]
