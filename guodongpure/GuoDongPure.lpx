@@ -1,12 +1,12 @@
-#!name=GuoDongPure 果冻宝盒净化（Loon 版）
-#!desc=v1.0 名单版：拦友盟广告域名 + 四个接口递归 widget 过滤；精确名单已按真机日志写死（我的页五项 + 首页轮播/弹窗/悬浮/信息流广告/活动区 + 发圈轮播），mine_zujian 身份未明故意保留。需要开启 MITM 并信任证书。
-#!author=Muse (for Zhu)
+#!name=果冻宝盒去广告
+#!desc=果冻宝盒净化
+#!author=w713324
 
 [Rule]
 DOMAIN,dsp.ads.umeng.com,REJECT
 
 [Script]
-http-response ^https?:\/\/(app|proxy)\.guodongbaohe\.com\/app\/(getWidget|getPages|getTemplate|getEvent|getconfig|getNotice) script-path=https://raw.githubusercontent.com/w713324/Loon-plugins/main/guodongpure/guodongpure-loon.js, requires-body=true, tag=GuoDongPure-接口过滤
+response if ${url} ~= /^https?:\/\/(app|proxy)\.guodongbaohe\.com\/app\/(getWidget|getPages|getTemplate|getEvent|getconfig|getNotice)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/guodongpure/guodongpure-loon.js") with tag="果冻宝盒-接口过滤", requires_body=true
 
 [MITM]
 hostname = app.guodongbaohe.com, proxy.guodongbaohe.com
