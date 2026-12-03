@@ -1,0 +1,17 @@
+#!name=腾讯视频净化（Loon 版）
+#!desc=由 ZenMoFeiShi 的 QX snippet 移植：去除开屏广告、播放前贴片/暂停广告、底部多余 tab 栏（短剧/好物）、我的页面顶部广告与多余模块。脚本仅做 Loon 运行环境适配，核心逻辑为原作。
+#!author=原作 ZenMoFeiShi，Loon 移植 Muse (for Zhu)
+
+[Rule]
+DOMAIN,iacc.stgw.qq.com,REJECT
+DOMAIN,tacc.video.qq.com,REJECT
+
+[Script]
+http-request ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js, requires-body=true, binary-body-mode=true, tag=腾讯视频-请求净化
+http-response ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js, requires-body=true, binary-body-mode=true, tag=腾讯视频-响应净化
+http-response ^https?:\/\/iacc\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js, requires-body=true, binary-body-mode=true, tag=腾讯视频-JCE净化
+http-response ^https?:\/\/config\.ab\.qq\.com\/tab\/GetTabRemoteConfig(?:\?.*)?$ script-path=https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js, requires-body=true, binary-body-mode=true, tag=腾讯视频-底栏配置
+http-response ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ script-path=https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js, requires-body=true, tag=腾讯视频-投放配置
+
+[MITM]
+hostname = i.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com
