@@ -1,10 +1,10 @@
-// GuoDongPure for Loon — 果冻宝盒接口响应过滤 v0.4
+// GuoDongPure for Loon — 果冻宝盒接口响应过滤 v0.5
 // 覆盖 getWidget / getPages / getTemplate / getEvent 四个接口。
 // 递归扫描响应 JSON：元素带 key 字段且命中精确名单或推广关键词的，整条删掉。
 // 看过/删过的 key 会用 $persistentStore 累积，每次运行把全量清单打成一行日志
 // （[GuoDongPure] ALL keys: ...），只需回传最后那一行即可对齐全部 key。
 const BLOCK_WORDS = ['banner', 'packet', 'activity', 'insert_ad', 'splash', 'float', 'popup', 'redpacket'];
-const BLOCK_KEYS = ['personal_center'];
+const BLOCK_KEYS = ['personal_center', 'mine_activity_test', 'mine_slides', 'contact_us'];
 
 function isBlocked(key) {
   if (typeof key !== 'string') return false;
