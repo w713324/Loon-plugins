@@ -55,6 +55,9 @@ try {
   }
 
   const out = walk(obj);
+  if (ep === 'getconfig' || ep === 'getNotice') {
+    console.log('[GuoDongPure] ' + ep + ' body head: ' + $response.body.substring(0, 300));
+  }
   let store = { seen: [], removed: [] };
   try { store = JSON.parse($persistentStore.read('gdp_keys') || '{"seen":[],"removed":[]}'); } catch (e2) {}
   for (const k of seen) if (store.seen.indexOf(k) === -1) store.seen.push(k);
