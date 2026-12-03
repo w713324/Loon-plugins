@@ -14,7 +14,6 @@ const BLOCK_KEYS = [
   'advert',              // 首页-信息流广告
   'Bottom_pop_window',   // 首页-底部弹窗
   'Right_pop_window',    // 首页-右侧悬浮窗
-  'slides_new',          // 首页-顶部轮播
   'activity_pictures',   // 首页-活动图区
   'activity_home',       // 首页-活动区
   'index_activity_test', // 首页-活动区
