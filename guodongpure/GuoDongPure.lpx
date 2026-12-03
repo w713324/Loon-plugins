@@ -1,5 +1,5 @@
 #!name=GuoDongPure 果冻宝盒净化（Loon 版）
-#!desc=v0.4：拦友盟广告域名 + 对 getWidget/getPages/getTemplate/getEvent 四个接口做递归 widget 过滤；key 清单改为持久累积，日志里看 ALL keys 一行即可。需要开启 MITM 并信任证书。
+#!desc=v0.5：拦友盟广告域名 + 四个接口递归 widget 过滤；精确名单已含 personal_center、mine_activity_test、mine_slides、contact_us；key 清单持久累积，日志看 ALL keys 一行。需要开启 MITM 并信任证书。
 #!author=Muse (for Zhu)
 
 [Rule]
