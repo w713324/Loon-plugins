@@ -764,16 +764,20 @@
   function main() {
     const url = $request.url || "", host = (url.split("/")[2] || "").split(":")[0];
     const isResp = typeof $response !== "undefined" && $response !== null;
+
+    console.log("txvideo-dbg: " + (isResp ? "resp" : "req") + " host=" + host + " url=" + url.slice(0, 120));
     try {
       if (!isResp) {
         const b = host === "i.video.qq.com" ? toU8($request.body) : null;
         const r = b && b.length ? onTrpcRequest(b) : null;
+        console.log("txvideo-dbg: req body=" + (b ? b.length : -1) + " patched=" + (r ? r.length : -1));
         $done(r ? { body: r } : {});
         return;
       }
       if (host === "rdelivery.qq.com") {
         const s = typeof $response.body === "string" ? $response.body : "";
         const o = /"tab_gray"\s*:\s*true/.test(s) ? s.replace(/("tab_gray"\s*:\s*)true/, "$1false") : null;
+        console.log("txvideo-dbg: rdelivery len=" + s.length + " patched=" + !!o);
         $done(o ? { body: o } : {});
         return;
       }
@@ -784,6 +788,7 @@
         else if (host === "iacc.qq.com") r = onJce(b);
         else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) r = onAbConfig(b);
       }
+      console.log("txvideo-dbg: resp host=" + host + " body=" + (b ? b.length : -1) + " patched=" + (r ? r.length : -1));
       $done(r ? { body: r } : {});
     } catch (e) {
       console.log("txvideo-ad-clean: " + e);
