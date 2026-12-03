@@ -1,6 +1,6 @@
-#!name=腾讯视频净化（Loon 版）
+#!name=腾讯视频去广告
 #!desc=由 ZenMoFeiShi 的 QX snippet 移植：去除开屏广告、播放前贴片/暂停广告、底部多余 tab 栏（短剧/好物）、我的页面顶部广告与多余模块。脚本仅做 Loon 运行环境适配，核心逻辑为原作。插件语法为 Loon 3.5.1+ 新版 Script 语法。
-#!author=原作 ZenMoFeiShi，Loon 移植 Muse (for Zhu)
+#!author=w713324
 
 [Rule]
 DOMAIN,iacc.stgw.qq.com,REJECT
