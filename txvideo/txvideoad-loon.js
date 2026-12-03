@@ -291,6 +291,7 @@
 
   const TYPE = utf8("type.googleapis.com/");
   let ANYV = 0;
+  let DBG_NAMES = [];
   function anyName(b, s, e) {
     if (b[s] !== 0x0a) return null;
     const l = rv(b, s + 1, e);
@@ -300,7 +301,9 @@
     const t = ascii(b, p, p + l);
     if (!t) return null;
     ANYV = p + l;
-    return t.slice(Math.max(t.lastIndexOf("."), t.lastIndexOf("/")) + 1);
+    const nm = t.slice(Math.max(t.lastIndexOf("."), t.lastIndexOf("/")) + 1);
+    if (DBG_NAMES.indexOf(nm) < 0) DBG_NAMES.push(nm);
+    return nm;
   }
 
   let MARK = {}, ALL = [];
@@ -751,6 +754,7 @@
       if (!j) continue;
       if (key === SIMPLE_KEY) found = true;
       const js = text(u8, j.vs, j.e), nj = js ? AB_PATCH[key](js) : null;
+      console.log("txvideo-dbg: ab key=" + key + " patched=" + !!nj);
       if (!nj) continue;
       const vm = new Map();
       vm.set(j, lenField(1, utf8(nj)));
@@ -770,6 +774,7 @@
     const isResp = typeof $response !== "undefined" && $response !== null;
 
     console.log("txvideo-dbg: " + (isResp ? "resp" : "req") + " host=" + host + " url=" + url.slice(0, 120));
+    DBG_NAMES = [];
     try {
       if (!isResp) {
         const b = host === "i.video.qq.com" ? toU8($request.body) : null;
@@ -792,7 +797,7 @@
         else if (host === "iacc.qq.com") r = onJce(b);
         else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) r = onAbConfig(b);
       }
-      console.log("txvideo-dbg: resp host=" + host + " body=" + (b ? b.length : -1) + " patched=" + (r ? r.length : -1));
+      console.log("txvideo-dbg: resp host=" + host + " body=" + (b ? b.length : -1) + " patched=" + (r ? r.length : -1) + " types=[" + DBG_NAMES.join(",") + "]");
       $done(r ? { body: r } : {});
     } catch (e) {
       console.log("txvideo-ad-clean: " + e);
