@@ -769,6 +769,20 @@
     return gz ? gzip(out) : out;
   }
 
+  function scanNames(b, needle, maxLen) {
+    const out = [], nb = utf8(needle);
+    for (let p = 0; (p = find(b, nb, p, b.length)) >= 0; p += nb.length) {
+      let s = "";
+      for (let i = p; i < Math.min(b.length, p + maxLen); i++) {
+        const c = b[i];
+        if (c < 32 || c > 126) break;
+        s += String.fromCharCode(c);
+      }
+      if (s && out.indexOf(s) < 0) out.push(s);
+    }
+    return out;
+  }
+
   function main() {
     const url = $request.url || "", host = (url.split("/")[2] || "").split(":")[0];
     const isResp = typeof $response !== "undefined" && $response !== null;
@@ -778,6 +792,7 @@
     try {
       if (!isResp) {
         const b = host === "i.video.qq.com" ? toU8($request.body) : null;
+        if (b && b.length) console.log("txvideo-dbg: scan funcs=[" + scanNames(b, "/trpc.", 90).join(",") + "]");
         const r = b && b.length ? onTrpcRequest(b) : null;
         console.log("txvideo-dbg: req body=" + (b ? b.length : -1) + " patched=" + (r ? r.length : -1));
         $done(r ? { body: r } : {});
@@ -791,6 +806,7 @@
         return;
       }
       const b = toU8($response.body);
+      if (host === "i.video.qq.com" && b && b.length) console.log("txvideo-dbg: scan types=[" + scanNames(b, "type.googleapis.com/", 120).join(",") + "]");
       let r = null;
       if (b && b.length) {
         if (host === "i.video.qq.com") r = onTrpcResponse(b);
