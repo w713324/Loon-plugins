@@ -367,12 +367,14 @@
   }
   function tabFix(b, x) {
     if (anyName(b, x.vs, x.e) !== "GetTabListRsp") return null;
+    console.log("txvideo-dbg: tabFix hit");
     const rest = parse(b, ANYV, x.e);
     const v = rest && rest.find(r => r.f === 2 && r.w === 2);
     if (!v) return null;
     const vf = parse(b, v.vs, v.e);
     if (!vf) return null;
     const items = vf.filter(r => r.f === 1 && r.w === 2), drop = new Set();
+    const seen = [];
     for (const it of items) {
       const ik = parse(b, it.vs, it.e);
       if (!ik) return null;
@@ -384,8 +386,10 @@
           if (k1) key = ascii(b, k1.vs, k1.e) || "";
         }
       }
+      seen.push(key + "|" + title);
       if (TAB_DROP_KEYS.indexOf(key) >= 0 || TAB_DROP_TITLES.indexOf(title) >= 0) drop.add(it);
     }
+    console.log("txvideo-dbg: tabFix seen=[" + seen.join(", ") + "] drop=" + drop.size);
     if (!drop.size) return null;
     const edits = new Map();
     let idx = 0;
