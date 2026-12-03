@@ -1,5 +1,5 @@
 #!name=GuoDongPure 果冻宝盒净化（Loon 版）
-#!desc=v0.2：拦友盟广告域名 + 对 getWidget/getPages/getTemplate/getEvent 四个接口做递归 widget 过滤，并把看到的 widget key 打到脚本日志供写死精确名单。需要开启 MITM 并信任证书。
+#!desc=v0.3：拦友盟广告域名 + 对 getWidget/getPages/getTemplate/getEvent 四个接口做递归 widget 过滤；已按真实日志写死 personal_center，其余 key 继续打日志收集。需要开启 MITM 并信任证书。
 #!author=Muse (for Zhu)
 
 [Rule]
