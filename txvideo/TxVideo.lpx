@@ -17,6 +17,7 @@ mine = switch,true,tag=【我的页】顶部广告与多余模块
 [Rule]
 DOMAIN,iacc.stgw.qq.com,REJECT
 DOMAIN,tacc.video.qq.com,REJECT
+DOMAIN,iacc.qq.com,REJECT
 
 [Script]
 request if ${url} ~= /^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js", {${tab_short}, ${tab_goods}, ${tab_vip}, ${splash}, ${roll}, ${pause}, ${feed}, ${popup}, ${mine}}) with tag="腾讯视频-请求净化", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
