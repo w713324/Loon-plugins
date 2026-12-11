@@ -29,20 +29,23 @@
     mine_act: ["mine_slides", "mine_activity_test"],
     mine_mod: ["personal_center", "contact_us", "mine_tool"]
   };
-  const BLOCK_KEYS = [];
-  for (const g in KEY_GROUPS) if (OPTS[g]) BLOCK_KEYS.push.apply(BLOCK_KEYS, KEY_GROUPS[g]);
-  // 关键词兜底：名单外的新广告组件，弹窗/活动开关开着时一并过滤
-  const BLOCK_WORDS = ["banner", "packet", "activity", "insert_ad", "splash", "float", "popup", "redpacket", "advert", "pop_window"];
-  const KEYWORD_ON = OPTS.popup || OPTS.home_act;
+  // 已知组件严格按所属开关走：开关关掉就保留，关键词兜底不许越权删
+  const KEY_GROUP = {};
+  for (const g in KEY_GROUPS) for (const k of KEY_GROUPS[g]) KEY_GROUP[k] = g;
+  // 关键词兜底只管名单外的新组件，并按词类绑到对应开关
+  const KEYWORD_GROUPS = [
+    ["popup", ["pop_window", "popup", "splash", "float", "insert_ad"]],
+    ["home_act", ["activity", "banner", "packet", "redpacket"]],
+    ["feed_ad", ["advert"]]
+  ];
 
   function isBlocked(key) {
     if (typeof key !== "string") return false;
-    if (BLOCK_KEYS.indexOf(key) !== -1) return true;
     // 明确放行：功能组件不删
     if (key === "mine_zujian" || key === "navig_app_newer" || key === "xinshou") return false;
-    if (!KEYWORD_ON) return false;
+    if (key in KEY_GROUP) return !!OPTS[KEY_GROUP[key]];
     const k = key.toLowerCase();
-    return BLOCK_WORDS.some(w => k.indexOf(w) !== -1);
+    return KEYWORD_GROUPS.some(([g, words]) => OPTS[g] && words.some(w => k.indexOf(w) !== -1));
   }
 
   try {
