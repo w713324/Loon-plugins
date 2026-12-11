@@ -19,16 +19,6 @@
     }
     return def;
   })();
-  // 诊断通知：同一类 60 秒内只弹一次（底部栏排查用，定位后撤下）
-  const notifyOnce = (key, title, body) => {
-    try {
-      const now = Date.now(), k = "txvideo_notify_" + key;
-      const last = Number($persistentStore.read(k) || 0);
-      if (now - last < 60000) return;
-      $persistentStore.write(String(now), k);
-      $notification.post(title, "", body);
-    } catch (e) {}
-  };
   const TAB_DROP_KEYS = [], TAB_DROP_TITLES = [], TAB_KEEP_IDX = [0];
   if (OPTS.tab_short) { TAB_DROP_KEYS.push("smallvideo_entrance"); TAB_DROP_TITLES.push("短剧"); } else TAB_KEEP_IDX.push(1);
   if (OPTS.tab_vip) { TAB_DROP_KEYS.push("vip_entrance"); TAB_DROP_TITLES.push("会员专区"); } else TAB_KEEP_IDX.push(2);
@@ -423,9 +413,8 @@
       }
       if (TAB_DROP_KEYS.indexOf(key) >= 0 || TAB_DROP_TITLES.indexOf(title) >= 0) drop.add(it);
     }
-    if (!drop.size) { notifyOnce("tab0", "腾讯视频去广告", "脚本已触发：看到底部栏配置，但没匹配到要删的 tab"); return null; }
+    if (!drop.size) { return null; }
     console.log("[TxVideo] GetTabListRsp drop " + drop.size + " tab(s)");
-    notifyOnce("tabdrop", "腾讯视频去广告", "脚本已触发：底部栏删了 " + drop.size + " 个 tab");
     const edits = new Map();
     // 只删目标 tab，保留项字节原样不动（旧版删 f2 顺序字段、加 f16，App 可能因此丢弃整份配置）
     for (const it of items) if (drop.has(it)) edits.set(it, DROP);
@@ -719,7 +708,6 @@
     if (ds + n !== l.e) return null;
     const inner = jFields(b, ds, l.e), list = inner.find(x => x.tag === 0 && x.t === 9);
     if (!list || jInt(b, list.vs) <= 0 || find(b, utf8("livemsg"), list.vs, list.e) < 0) return null;
-    notifyOnce("pause", "腾讯视频去广告", "暂停广告已拦截（脚本已触发）");
     const le = new Map();
     le.set(l, jSimpleList(1, concat([new Uint8Array(jHeadEnc(0, 9)), jIntEnc(0, 0)])));
     const nw = concat([b.subarray(w.s, w.vs), jRebuild(b, w.vs, w.e - 1, ws, le), new Uint8Array([0x0b])]);
@@ -856,8 +844,8 @@
       let r = null;
       if (b && b.length) {
         if (host === "i.video.qq.com") r = onTrpcResponse(b);
-        else if (host === "iacc.qq.com") { notifyOnce("iacc", "腾讯视频去广告", "脚本已触发：iacc 接口"); r = onJce(b); }
-        else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) { notifyOnce("ab", "腾讯视频去广告", "脚本已触发：底栏 AB 配置"); r = onAbConfig(b); }
+        else if (host === "iacc.qq.com") { r = onJce(b); }
+        else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) { r = onAbConfig(b); }
       }
       $done(r ? { body: r } : {});
     } catch (e) {
