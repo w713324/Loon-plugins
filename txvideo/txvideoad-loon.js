@@ -19,6 +19,16 @@
     }
     return def;
   })();
+  // 诊断通知：同一类 60 秒内只弹一次（底部栏排查用，定位后撤下）
+  const notifyOnce = (key, title, body) => {
+    try {
+      const now = Date.now(), k = "txvideo_notify_" + key;
+      const last = Number($persistentStore.read(k) || 0);
+      if (now - last < 60000) return;
+      $persistentStore.write(String(now), k);
+      $notification.post(title, "", body);
+    } catch (e) {}
+  };
   const TAB_DROP_KEYS = [], TAB_DROP_TITLES = [], TAB_KEEP_IDX = [0];
   if (OPTS.tab_short) { TAB_DROP_KEYS.push("smallvideo_entrance"); TAB_DROP_TITLES.push("短剧"); } else TAB_KEEP_IDX.push(1);
   if (OPTS.tab_vip) { TAB_DROP_KEYS.push("vip_entrance"); TAB_DROP_TITLES.push("会员专区"); } else TAB_KEEP_IDX.push(2);
@@ -413,8 +423,9 @@
       }
       if (TAB_DROP_KEYS.indexOf(key) >= 0 || TAB_DROP_TITLES.indexOf(title) >= 0) drop.add(it);
     }
-    if (!drop.size) return null;
+    if (!drop.size) { notifyOnce("tab0", "腾讯视频去广告", "脚本已触发：看到底部栏配置，但没匹配到要删的 tab"); return null; }
     console.log("[TxVideo] GetTabListRsp drop " + drop.size + " tab(s)");
+    notifyOnce("tabdrop", "腾讯视频去广告", "脚本已触发：底部栏删了 " + drop.size + " 个 tab");
     const edits = new Map();
     let idx = 0;
     for (const it of items) {
