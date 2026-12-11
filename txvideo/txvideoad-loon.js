@@ -856,8 +856,8 @@
       let r = null;
       if (b && b.length) {
         if (host === "i.video.qq.com") r = onTrpcResponse(b);
-        else if (host === "iacc.qq.com") r = onJce(b);
-        else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) r = onAbConfig(b);
+        else if (host === "iacc.qq.com") { notifyOnce("iacc", "腾讯视频去广告", "脚本已触发：iacc 接口"); r = onJce(b); }
+        else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) { notifyOnce("ab", "腾讯视频去广告", "脚本已触发：底栏 AB 配置"); r = onAbConfig(b); }
       }
       $done(r ? { body: r } : {});
     } catch (e) {
