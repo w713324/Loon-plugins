@@ -387,6 +387,7 @@
       if (TAB_DROP_KEYS.indexOf(key) >= 0 || TAB_DROP_TITLES.indexOf(title) >= 0) drop.add(it);
     }
     if (!drop.size) return null;
+    console.log("[TxVideo] GetTabListRsp drop " + drop.size + " tab(s)");
     const edits = new Map();
     let idx = 0;
     for (const it of items) {
@@ -471,6 +472,38 @@
     const hd = parse(u8, fr.hs, fr.he), fn = hd && hd.find(x => x.f === 7 && x.w === 2);
     const func = fn ? ascii(u8, fn.vs, fn.e) : null;
     if (func && /\/getNaviPage$/.test(func) && find(u8, utf8("page_id"), fr.he, u8.length) >= 0 && find(u8, utf8("bottom"), fr.he, u8.length) >= 0) {
+      // 2026-12-11 修复：新版 App 请求里 data_identifier 为空字符串，原「替换数字」
+      // 逻辑失效（底栏配置不刷新、短剧/好物删不掉）。改为解析 body 的 map 条目，
+      // 把 data_identifier 写成当前时间戳，强制服务端下发新配置。
+      const stamp = String(Date.now());
+      const bf = parse(u8, fr.he, u8.length);
+      if (bf) {
+        const edits = new Map();
+        for (const x of bf) {
+          if (x.f !== 1 || x.w !== 2) continue;
+          const kv = parse(u8, x.vs, x.e);
+          if (!kv) continue;
+          const k1 = kv.find(z => z.f === 1 && z.w === 2);
+          if (!k1 || ascii(u8, k1.vs, k1.e) !== "data_identifier") continue;
+          const parts = [];
+          let replaced = false;
+          for (const z of kv) {
+            if (z.f === 2 && z.w === 2) { parts.push(lenField(2, utf8(stamp))); replaced = true; }
+            else parts.push(u8.subarray(z.s, z.e));
+          }
+          if (!replaced) parts.push(lenField(2, utf8(stamp)));
+          edits.set(x, lenField(1, concat(parts)));
+        }
+        if (edits.size) {
+          const nb2 = rebuild(u8, fr.he, u8.length, bf, edits);
+          if (nb2) {
+            const out = concat([u8.subarray(0, fr.he), nb2]);
+            put32(out, 4, out.length);
+            console.log("[TxVideo] getNaviPage data_identifier -> " + stamp);
+            return gz ? gzip(out) : out;
+          }
+        }
+      }
       const key = utf8("data_identifier"), kp = find(u8, key, fr.he, u8.length);
       if (kp >= 0) {
         const out = u8.slice();
