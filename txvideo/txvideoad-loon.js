@@ -1,8 +1,5 @@
-// Txvideoad — Loon 移植版
-// 原作：ZenMoFeiShi (TG@ZenMoFiShi) 的 Quantumult X 脚本 Txvideoad.js，本文件仅做运行环境适配，核心逻辑未改：
-//   1) $request/$response.bodyBytes 改读 .body（Loon 在 binary-body-mode=true 时 .body 即 Uint8Array）
-//   2) $done({bodyBytes}) 改为 $done({body: Uint8Array})
-// 原始文件：https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/Txvideoad.js
+// 腾讯视频去广告 — Loon 版
+// 作者：w713324
 (() => {
   const TAB_DROP_KEYS = ["smallvideo_entrance", "goods_entrance", "vip_entrance"];
   const TAB_DROP_TITLES = ["短剧", "好物", "会员专区"];
