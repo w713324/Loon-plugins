@@ -1,40 +1,61 @@
 // 腾讯视频去广告 — Loon 版
 // 作者：w713324
 (() => {
-  const TAB_DROP_KEYS = ["smallvideo_entrance", "goods_entrance", "vip_entrance"];
-  const TAB_DROP_TITLES = ["短剧", "好物", "会员专区"];
-  const TAB_CUT_WHITELIST = "0;4";
+  // 插件开关（[Argument]），默认全开；兼容 $argument 对象/字符串两种传法
+  const OPTS = (() => {
+    const def = { tab_short: true, tab_goods: true, tab_vip: true, splash: true, roll: true, pause: true, feed: true, popup: true, mine: true };
+    let arg = null;
+    try {
+      if (typeof $argument === "string" && $argument) {
+        arg = {};
+        for (const kv of $argument.split("&")) {
+          const i = kv.indexOf("=");
+          if (i > 0) arg[kv.slice(0, i).trim()] = kv.slice(i + 1).trim();
+        }
+      } else if (typeof $argument === "object" && $argument) arg = $argument;
+    } catch (e) {}
+    if (arg) for (const k in def) {
+      if (k in arg) def[k] = arg[k] === true || arg[k] === "true" || arg[k] === 1 || arg[k] === "1";
+    }
+    return def;
+  })();
+  const TAB_DROP_KEYS = [], TAB_DROP_TITLES = [], TAB_KEEP_IDX = [0];
+  if (OPTS.tab_short) { TAB_DROP_KEYS.push("smallvideo_entrance"); TAB_DROP_TITLES.push("短剧"); } else TAB_KEEP_IDX.push(1);
+  if (OPTS.tab_vip) { TAB_DROP_KEYS.push("vip_entrance"); TAB_DROP_TITLES.push("会员专区"); } else TAB_KEEP_IDX.push(2);
+  if (OPTS.tab_goods) { TAB_DROP_KEYS.push("goods_entrance"); TAB_DROP_TITLES.push("好物"); } else TAB_KEEP_IDX.push(3);
+  TAB_KEEP_IDX.push(4);
+  const TAB_CUT_WHITELIST = TAB_KEEP_IDX.join(";");
   const AD_ANY = ["AdResponseInfo", "InnerAdPromotionEventList", "InnerAdCommonPromotionEventActivityList", "LoadingConfig", "PreloadResourceInfo", "AdFeedInfo"];
   const DROP_MODULES = ["user_center_more_function"];
   const AD_MODULE_IDS = ["outerPaster"];
   const FEED_MODULE_TAGS = ["waterfall_feeds_module_mergeid"];
   const MARKERS = ["AdFeedInfo", "AdResponseInfo", "InnerAd", "LoadingConfig", "PreloadResourceInfo", "GetTabListRsp", "_ad", "teenager_popup_ctrl"].concat(DROP_MODULES);
   const BLOCK_FUNCS = [
-    "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashPreload",
-    "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashRealtimePoll",
-    "/trpc.business_inside_video.ad_ssp_time_point.push_ad_point/GetPushAd",
-    "/trpc.business_inside_video.ad_ssp_time_point.push_ad_point/GetPushAdPoint",
-    "/trpc.business_inside_video.ad_ssp_widget.Widget/GetSpeedPanelAd",
-    "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetSlotAdData",
-    "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetSearchAdData",
-    "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetDownloadAdData",
-    "/trpc.business_feeds.video_ad_ssp_feeds.Independent/GetAds",
-    "/trpc.business_feeds.video_ad_ssp_feeds.Independent/GetUnifiedRefreshAds",
-    "/trpc.vipcontent.promotional_slot.PromotionalSlot/InPlayTouchpoints",
-    "/trpc.vip_ad_promotion.promotion.PromotionHub/GetPromotionHub",
-    "/trpc.video_pay_ffgn.vipcenter.VCUpgradeDialogService/getUpgradeDialogData",
-    "/trpc.activity.memberExperience.ActivityTcp/getHomeGrowPopupUrl",
-    "/trpc.reward_ad_ssp.reward_judgment.pendant/GetRewardPendant",
-    "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetPersonalCenterAdData",
-    "/trpc.promotion.adapter.adapter/GetFloatActivity",
-    "/trpc.reward_ad_ssp.reward_ad_ssp_service.adService/GetFollowHeartRewardAdInfo",
-    "/trpc.reward_ad_ssp.reward_judgment.reward_free_mode/GetRewardEntranceInfo",
-    "/trpc.vip_ad_promotion.access_adaptor.CommonAccessService/AccessPromotion",
-    "/trpc.flow_pool.gateway.FlowPoolActivity/GetPromotionGlobalConfig",
-    "/trpc.adapter_group.mobile_sdk_adapter.CMCCPromoPushService/GetSDKInitData",
-    "/trpc.iwan.chosen_page_service.ChosenPageService/GetPreExposureResource",
-    "/trpc.iwan.chosen_page_service.ChosenPageService/GetRecentGameSlip"
-  ];
+    ["/trpc.business_splash.ad_ssp_splash.splashService/GetSplashPreload", "splash"],
+    ["/trpc.business_splash.ad_ssp_splash.splashService/GetSplashRealtimePoll", "splash"],
+    ["/trpc.business_inside_video.ad_ssp_time_point.push_ad_point/GetPushAd", "roll"],
+    ["/trpc.business_inside_video.ad_ssp_time_point.push_ad_point/GetPushAdPoint", "roll"],
+    ["/trpc.business_inside_video.ad_ssp_widget.Widget/GetSpeedPanelAd", "roll"],
+    ["/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetSlotAdData", "feed"],
+    ["/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetSearchAdData", "feed"],
+    ["/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetDownloadAdData", "feed"],
+    ["/trpc.business_feeds.video_ad_ssp_feeds.Independent/GetAds", "feed"],
+    ["/trpc.business_feeds.video_ad_ssp_feeds.Independent/GetUnifiedRefreshAds", "feed"],
+    ["/trpc.vipcontent.promotional_slot.PromotionalSlot/InPlayTouchpoints", "roll"],
+    ["/trpc.vip_ad_promotion.promotion.PromotionHub/GetPromotionHub", "popup"],
+    ["/trpc.video_pay_ffgn.vipcenter.VCUpgradeDialogService/getUpgradeDialogData", "popup"],
+    ["/trpc.activity.memberExperience.ActivityTcp/getHomeGrowPopupUrl", "popup"],
+    ["/trpc.reward_ad_ssp.reward_judgment.pendant/GetRewardPendant", "popup"],
+    ["/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetPersonalCenterAdData", "mine"],
+    ["/trpc.promotion.adapter.adapter/GetFloatActivity", "popup"],
+    ["/trpc.reward_ad_ssp.reward_ad_ssp_service.adService/GetFollowHeartRewardAdInfo", "popup"],
+    ["/trpc.reward_ad_ssp.reward_judgment.reward_free_mode/GetRewardEntranceInfo", "popup"],
+    ["/trpc.vip_ad_promotion.access_adaptor.CommonAccessService/AccessPromotion", "popup"],
+    ["/trpc.flow_pool.gateway.FlowPoolActivity/GetPromotionGlobalConfig", "popup"],
+    ["/trpc.adapter_group.mobile_sdk_adapter.CMCCPromoPushService/GetSDKInitData", "popup"],
+    ["/trpc.iwan.chosen_page_service.ChosenPageService/GetPreExposureResource", "popup"],
+    ["/trpc.iwan.chosen_page_service.ChosenPageService/GetRecentGameSlip", "popup"]
+  ].filter(x => OPTS[x[1]]).map(x => x[0]);
   const JCE_TEEN_CONFIG = 89738;
   const JCE_PLAY_TIPS = 126577;
   // 播放器贴片广告(前贴/中插)，body tag2 为广告单列表
@@ -353,21 +374,22 @@
     return !!w && w.some(z => z.f === 2 && z.w === 2 && anyName(b, z.vs, z.e));
   }
   function isAdElement(b, x, kids) {
+    if (!OPTS.feed && !OPTS.mine) return false;
     for (const k of kids) {
       if (k.w !== 2 || (k.f !== 1 && k.f !== 2 && k.f !== 10)) continue;
-      if (k.f === 10 && has("AdFeedInfo", k.vs, k.e) && wrapsAny(b, k)) return true;
+      if (OPTS.feed && k.f === 10 && has("AdFeedInfo", k.vs, k.e) && wrapsAny(b, k)) return true;
       const t = anyName(b, k.vs, k.e);
-      if (t && AD_ANY.indexOf(t) >= 0) return true;
+      if (OPTS.feed && t && AD_ANY.indexOf(t) >= 0) return true;
     }
     const f1 = kids.find(k => k.f === 1 && k.w === 2), f2 = kids.find(k => k.f === 2 && k.w === 2);
     if (f1 && f2 && f2.e - f2.vs > 3 && f2.e - f2.vs < 64) {
       const t = ascii(b, f2.vs, f2.e), id = ascii(b, f1.vs, f1.e);
-      if (t && id && DROP_MODULES.indexOf(t) >= 0 && /\.\d+\.\d+$/.test(id)) return true;
-      if (t && id !== null && /^[a-z0-9_]+$/.test(t) && /(^ad_|_ad_|_ad$)/.test(t) && (id === "" || /\.\d+\.\d+$/.test(id))) return true;
+      if (OPTS.mine && t && id && DROP_MODULES.indexOf(t) >= 0 && /\.\d+\.\d+$/.test(id)) return true;
+      if (OPTS.feed && t && id !== null && /^[a-z0-9_]+$/.test(t) && /(^ad_|_ad_|_ad$)/.test(t) && (id === "" || /\.\d+\.\d+$/.test(id))) return true;
     }
-    if ((!f1 || f1.e === f1.vs || AD_MODULE_IDS.indexOf(ascii(b, f1.vs, f1.e)) >= 0) && has("AdFeedInfo", x.vs, x.e) && adAtPath(b, kids)) return true;
+    if (OPTS.feed && (!f1 || f1.e === f1.vs || AD_MODULE_IDS.indexOf(ascii(b, f1.vs, f1.e)) >= 0) && has("AdFeedInfo", x.vs, x.e) && adAtPath(b, kids)) return true;
     const f6 = kids.find(k => k.f === 6 && k.w === 2);
-    if (f6 && FEED_MODULE_TAGS.indexOf(ascii(b, f6.vs, f6.e)) >= 0 && has("AdFeedInfo", x.vs, x.e) && adOnlyAtPath(b, kids)) return true;
+    if (OPTS.feed && f6 && FEED_MODULE_TAGS.indexOf(ascii(b, f6.vs, f6.e)) >= 0 && has("AdFeedInfo", x.vs, x.e) && adOnlyAtPath(b, kids)) return true;
     return false;
   }
   function tabFix(b, x) {
@@ -429,7 +451,7 @@
   function transform(b, s, e) {
     const top = parse(b, s, e);
     if (!top) return null;
-    if (has("teenager_popup_ctrl", s, e)) {
+    if (OPTS.popup && has("teenager_popup_ctrl", s, e)) {
       const isCtrl = top.some(x => {
         if (x.f !== 7 || x.w !== 2) return false;
         const k = parse(b, x.vs, x.e), v = k && k.find(z => z.f === 2 && z.w === 2);
@@ -441,7 +463,7 @@
         return rebuild(b, s, e, top, edits);
       }
     }
-    if (find(b, PC_PAGE, s, e) >= 0) {
+    if (OPTS.mine && find(b, PC_PAGE, s, e) >= 0) {
       const f5 = top.find(x => x.f === 5 && x.w === 2 && find(b, PC_PAGE, x.vs, x.e) >= 0);
       if (f5) {
         const edits = new Map();
@@ -702,7 +724,7 @@
     const b = raw, n = b.length;
     if (n < 100 || b[0] !== 0x13 || u32(b, 1) !== n || b[n - 1] !== 0x03) return null;
     const cmd = (b[8] << 16) | (b[9] << 8) | b[10];
-    const fix = cmd === JCE_TEEN_CONFIG ? fixTeenConfig : cmd === JCE_PLAY_TIPS ? fixPlayTips : JCE_ROLL_ADS.indexOf(cmd) >= 0 ? fixRollAds : cmd === JCE_PAUSE_AD ? fixPauseAd : cmd === JCE_SPLASH ? fixSplash : null;
+    const fix = cmd === JCE_TEEN_CONFIG ? fixTeenConfig : cmd === JCE_PLAY_TIPS ? fixPlayTips : JCE_ROLL_ADS.indexOf(cmd) >= 0 ? (OPTS.roll ? fixRollAds : null) : cmd === JCE_PAUSE_AD ? (OPTS.pause ? fixPauseAd : null) : cmd === JCE_SPLASH ? (OPTS.splash ? fixSplash : null) : null;
     if (!fix) return null;
     const gz = find(b, new Uint8Array([0x1f, 0x8b, 0x08]), 60, Math.min(n, 140));
     if (gz < 4) return null;
