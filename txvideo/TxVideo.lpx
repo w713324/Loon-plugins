@@ -3,16 +3,27 @@
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png
 
+[Argument]
+tab_short = switch,true,tag=【底部栏】隐藏短剧
+tab_goods = switch,true,tag=【底部栏】隐藏好物
+tab_vip = switch,true,tag=【底部栏】隐藏会员专区
+splash = switch,true,tag=【广告】开屏广告
+roll = switch,true,tag=【广告】播放贴片广告
+pause = switch,true,tag=【广告】暂停广告
+feed = switch,true,tag=【广告】信息流广告
+popup = switch,true,tag=【广告】弹窗与悬浮推广
+mine = switch,true,tag=【我的页】顶部广告与多余模块
+
 [Rule]
 DOMAIN,iacc.stgw.qq.com,REJECT
 DOMAIN,tacc.video.qq.com,REJECT
 
 [Script]
-request if ${url} ~= /^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js") with tag="腾讯视频-请求净化", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
-response if ${url} ~= /^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js") with tag="腾讯视频-响应净化", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
-response if ${url} ~= /^https?:\/\/iacc\.qq\.com\/(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js") with tag="腾讯视频-JCE净化", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
-response if ${url} ~= /^https?:\/\/config\.ab\.qq\.com\/tab\/GetTabRemoteConfig(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js") with tag="腾讯视频-底栏配置", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
-response if ${url} ~= /^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js") with tag="腾讯视频-投放配置", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
+request if ${url} ~= /^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js", {${tab_short}, ${tab_goods}, ${tab_vip}, ${splash}, ${roll}, ${pause}, ${feed}, ${popup}, ${mine}}) with tag="腾讯视频-请求净化", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
+response if ${url} ~= /^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js", {${tab_short}, ${tab_goods}, ${tab_vip}, ${splash}, ${roll}, ${pause}, ${feed}, ${popup}, ${mine}}) with tag="腾讯视频-响应净化", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
+response if ${url} ~= /^https?:\/\/iacc\.qq\.com\/(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js", {${tab_short}, ${tab_goods}, ${tab_vip}, ${splash}, ${roll}, ${pause}, ${feed}, ${popup}, ${mine}}) with tag="腾讯视频-JCE净化", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
+response if ${url} ~= /^https?:\/\/config\.ab\.qq\.com\/tab\/GetTabRemoteConfig(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js", {${tab_short}, ${tab_goods}, ${tab_vip}, ${splash}, ${roll}, ${pause}, ${feed}, ${popup}, ${mine}}) with tag="腾讯视频-底栏配置", requires_body=true, binary_body_mode=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
+response if ${url} ~= /^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad-loon.js", {${tab_short}, ${tab_goods}, ${tab_vip}, ${splash}, ${roll}, ${pause}, ${feed}, ${popup}, ${mine}}) with tag="腾讯视频-投放配置", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
 
 [MITM]
 hostname = i.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com
