@@ -427,14 +427,17 @@
     console.log("[TxVideo] GetTabListRsp drop " + drop.size + " tab(s)");
     notifyOnce("tabdrop", "腾讯视频去广告", "脚本已触发：底部栏删了 " + drop.size + " 个 tab");
     const edits = new Map();
-    let idx = 0;
-    for (const it of items) {
-      if (drop.has(it)) { edits.set(it, DROP); continue; }
-      const ik = parse(b, it.vs, it.e), parts = [];
-      if (idx > 0) parts.push(ev(16), ev(idx));
-      for (const r of ik) if (!(r.f === 2 && r.w === 0)) parts.push(b.subarray(r.s, r.e));
-      edits.set(it, lenField(1, concat(parts)));
-      idx++;
+    // 只删目标 tab，保留项字节原样不动（旧版删 f2 顺序字段、加 f16，App 可能因此丢弃整份配置）
+    for (const it of items) if (drop.has(it)) edits.set(it, DROP);
+    // 改掉配置标识 f4，避免 App 按标识判重、继续用本地缓存的完整底部栏
+    const idf = vf.find(r => r.f === 4 && r.w === 2);
+    if (idf) {
+      const id = ascii(b, idf.vs, idf.e);
+      if (id) {
+        const nid = id + "7", bytes = new Uint8Array(nid.length);
+        for (let i = 0; i < nid.length; i++) bytes[i] = nid.charCodeAt(i);
+        edits.set(idf, lenField(4, bytes));
+      }
     }
     const nv = rebuild(b, v.vs, v.e, vf, edits);
     return lenField(x.f, concat([b.subarray(x.vs, v.s), lenField(2, nv), b.subarray(v.e, x.e)]));
