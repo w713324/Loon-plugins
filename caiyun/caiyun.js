@@ -5,9 +5,9 @@
     feed_ad: true,    // 首页/地图页广告卡位 AD*
     svip_card: true,  // SVIP 引导卡
     splash: true,     // 开屏/活动位
-    ai_tab: false,    // AI 助手入口
+    ai_tab: true,    // AI 助手入口
     home_icons: false,// 首页活动图标（AQI/主题）
-    features: false,  // 运营功能入口
+    features: true,  // 运营功能入口
     search_sug: false // 搜索建议
   };
   var cfg = {};
