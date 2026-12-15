@@ -16,6 +16,7 @@ search_sug = switch,false,tag=搜索建议
 
 [Rule]
 DOMAIN,ad.cyapi.cn,REJECT
+DOMAIN,abc.caiyunapp.com,REJECT
 
 [Script]
 response if ${url} ~= /^https?:\/\/(starplucker|wrapper)\.cyapi\.cn\/(v3\/config(\/cypage\/[^\/]+\/conditions\/local)?|v3\/operation\/features|v1\/activity)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/caiyun/caiyun.js", {${popup}, ${feed_ad}, ${svip_card}, ${splash}, ${ai_tab}, ${home_icons}, ${features}, ${search_sug}}) with tag="彩云天气-接口过滤", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/caiyun/icon.png"
