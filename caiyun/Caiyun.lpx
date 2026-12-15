@@ -9,9 +9,9 @@ popup = switch,true,tag=会员/一日卡弹窗
 feed_ad = switch,true,tag=广告卡位
 svip_card = switch,true,tag=SVIP引导卡
 splash = switch,true,tag=开屏/活动位
-ai_tab = switch,false,tag=AI助手入口
+ai_tab = switch,true,tag=底栏去掉小助手按钮
 home_icons = switch,false,tag=首页活动图标(AQI/主题)
-features = switch,false,tag=运营功能入口
+features = switch,true,tag=我的页工具箱入口
 search_sug = switch,false,tag=搜索建议
 
 [Rule]
