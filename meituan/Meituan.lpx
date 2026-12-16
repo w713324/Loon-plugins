@@ -1,13 +1,15 @@
 #!name=美团去广告
-#!desc=美团净化：去除开屏广告、首页信息流与我的页推荐、搜索热词，隐藏视频与小团AI标签，开关自选。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!desc=美团净化：去除开屏广告、首页横幅与信息流、我的页推荐、搜索热词，隐藏视频与小团AI标签，开关自选。插件语法为 Loon 3.5.1+ 新版 Rewrite 语法，纯 jq 实现无外部脚本。
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png
-#!loon_version=3.5.1
+#!loon_version=3.5.1(978)
 
 [Argument]
 splash = switch,true,tag=开屏广告
+home_promo = switch,true,tag=首页会员横幅与皮肤
 feed = switch,true,tag=首页信息流推荐
 mine = switch,true,tag=我的页推荐
+wallet = switch,false,tag=隐藏我的页钱包与工具栏
 search = switch,true,tag=搜索热词
 tabs = switch,true,tag=隐藏视频与小团标签
 ai_badge = switch,true,tag=AI助手角标
@@ -20,13 +22,13 @@ DOMAIN,shark-dp.meituan.com,REJECT
 DOMAIN,shark-ps.meituan.com,REJECT
 DOMAIN,shark-wm.sankuai.com,REJECT
 DOMAIN,shark.dianping.com,REJECT
+DOMAIN-KEYWORD,mquic-,REJECT
 DOMAIN,httpdnsmultiapi.meituan.com,REJECT
 DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
 DOMAIN,httpdns.meituan.com,REJECT
 DOMAIN,httpdnsvip.meituan.com,REJECT
 DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
 DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
-DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
 IP-CIDR,202.90.108.13/32,REJECT,no-resolve
 IP-CIDR,202.90.110.46/32,REJECT,no-resolve
 IP-CIDR,202.90.108.69/32,REJECT,no-resolve
@@ -62,18 +64,17 @@ IP-CIDR6,2405:1480:1000:4::15/128,REJECT,no-resolve
 IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 
 [Rewrite]
-^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\/ reject
-^http:\/\/103\.37\.155\.60\/fetch reject
-
-[Script]
-response if ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan.js", {${splash}, ${feed}, ${mine}, ${search}, ${tabs}, ${ai_badge}, ${cart_banner}}) with tag="美团首页标签", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
-response if ${url} ~= /^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(gwc_feed1_2265|personalcenter_2154)(\?|$)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan.js", {${splash}, ${feed}, ${mine}, ${search}, ${tabs}, ${ai_badge}, ${cart_banner}}) with tag="美团信息流", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
-response if ${url} ~= /^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan.js", {${splash}, ${feed}, ${mine}, ${search}, ${tabs}, ${ai_badge}, ${cart_banner}}) with tag="美团我的页面", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
-response if ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/defaultword/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan.js", {${splash}, ${feed}, ${mine}, ${search}, ${tabs}, ${ai_badge}, ${cart_banner}}) with tag="美团搜索热词", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
-response if ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan.js", {${splash}, ${feed}, ${mine}, ${search}, ${tabs}, ${ai_badge}, ${cart_banner}}) with tag="美团热搜推荐", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
-response if ${url} ~= /^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan.js", {${splash}, ${feed}, ${mine}, ${search}, ${tabs}, ${ai_badge}, ${cart_banner}}) with tag="美团AI角标", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
-response if ${url} ~= /^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan.js", {${splash}, ${feed}, ${mine}, ${search}, ${tabs}, ${ai_badge}, ${cart_banner}}) with tag="美团购物车横幅", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
-response if ${url} ~= /^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan.js", {${splash}, ${feed}, ${mine}, ${search}, ${tabs}, ${ai_badge}, ${cart_banner}}) with tag="美团开屏广告", requires_body=true, binary_body_mode=false, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
+response if ${home_promo} == true && ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/aggroup\/homepage\/(?:display|moduleRefreshV3)/i then response.json.jq(`if (.data.modules|type)=="array" then .data.modules |= map(select((type!="object") or ((.name as $n | ["indexSimplifiedPromotion","MTSkinChange"] | index($n)) == null))) else . end`)
+response if ${feed} == true && ${url} ~= /^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(gwc_feed1_2265|personalcenter_2154)(?:\?|$)/i then response.json.jq(`if (.data|type)=="array" then .data=[] | .bottom=true | (if (.ext|type)=="object" then .ext.forbidByExp=true else .ext={forbidByExp:true} end) else . end`)
+response if ${splash} == true && ${url} ~= /^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture/i then response.json.jq(`def cleararea($k): if type=="object" then (if (.resourcesMap|type)=="object" and (.resourcesMap[$k]|type)=="array" then .resourcesMap[$k]=[] else . end) | (if (.resource|type)=="object" and (.resource[$k]|type)=="array" then .resource[$k]=[] else . end) else . end; cleararea("startupPicArea") | (if (.data|type)=="object" then .data |= cleararea("startupPicArea") else . end)`)
+response if ${cart_banner} == true && ${url} ~= /^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry/i then response.json.jq(`def cleararea($k): if type=="object" then (if (.resourcesMap|type)=="object" and (.resourcesMap[$k]|type)=="array" then .resourcesMap[$k]=[] else . end) | (if (.resource|type)=="object" and (.resource[$k]|type)=="array" then .resource[$k]=[] else . end) else . end; cleararea("topBannerArea") | (if (.data|type)=="object" then .data |= cleararea("topBannerArea") else . end)`)
+response if ${ai_badge} == true && ${url} ~= /^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig/i then response.json.jq(`if (.data|type)=="string" then (.data as $orig | .data = (try ($orig | fromjson | if (.skills|type)=="object" then .skills={} else . end | tojson) catch $orig)) else . end`)
+response if ${tabs} == true && ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab/i then response.json.jq(`if (.data.resource.tabArea|type)=="array" and ([.data.resource.tabArea[] | select(type=="object") | .tabName] | (index("homepage")!=null and index("mine")!=null)) then .data.resource.tabArea |= map(select((type!="object") or ((.tabName as $n | ["video","xiaotuan"] | index($n)) == null))) else . end`)
+response if ${mine} == true && ${url} ~= /^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display/i then response.json.jq(`if (.children|type)=="array" then .children |= map(select((type!="object") or ((.name as $n | ["mine_cross_recommend"] | index($n)) == null))) else . end`)
+response if ${wallet} == true && ${url} ~= /^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display/i then response.json.jq(`if (.children|type)=="array" then .children |= map(select((type!="object") or ((.name as $n | ["mine_walletV3","mine_wallet","mine_serviceV3","mine_service"] | index($n)) == null))) else . end`)
+response if ${search} == true && ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/defaultword/i then response.json.jq(`if (.searchIntroduceResponse|type)=="object" then .searchIntroduceResponse |= ((if (.defaultWordRes|type)=="object" and (.defaultWordRes.defaultWordItems|type)=="array" then .defaultWordRes.defaultWordItems=[] else . end) | (if (.HotWordInfos|type)=="array" then .HotWordInfos=[] else . end)) else . end`)
+response if ${search} == true && ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\//i then response.json.jq(`if (.data|type)=="object" then .data |= ((if (.segmentsV2|type)=="array" then .segmentsV2 |= map(if (type=="object") and (.hotwordSegments|type)=="array" then (.hotwordSegments |= map(select((type!="object") or ((.pageName as $n | ["EntranceHotwordsV2Hotwords","EntranceHotwordsV2ContentCard"] | index($n)) == null)))) | select(.hotwordSegments|length>0) else . end) else . end) | (if (.aiSearchBubble|type)=="object" and (.aiSearchBubble.bubbleTexts|type)=="array" then .aiSearchBubble.bubbleTexts=[] else . end)) else . end`)
+request if ${url} ~= /^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\//i then reject
 
 [MITM]
 hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, httpdns.meituan.com, httpdnsmultiapi.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapivip.meituan.com
