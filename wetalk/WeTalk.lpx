@@ -1,0 +1,13 @@
+#!name=WeTalk签到
+#!desc=WeTalk 每日签到与视频奖励：打开「我的」页自动抓 CK，每天 08:55 自动签到+5次视频奖励，支持多账号。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png
+#!loon_version=3.5.1(983)
+
+[Script]
+request if ${url} ~= /^https:\/\/api\\.wetalkapp\\.com\/app\/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/wetalk.js") with tag="WeTalk抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png"
+response if ${url} ~= /^https:\/\/api\\.wetalkapp\\.com\/app\/getInviteCode/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/wetalk.js") with tag="WeTalk邀请码", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png"
+cron "55 8 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/wetalk.js") with tag="WeTalk签到与5次视频", timeout=600, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png"
+
+[MITM]
+hostname = api.wetalkapp.com
