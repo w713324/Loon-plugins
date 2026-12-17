@@ -5,8 +5,8 @@
 #!loon_version=3.5.1(983)
 
 [Script]
-request if ${url} ~= /^https:\/\/api\\.pingmeapp\\.net\/app\/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/pingme.js") with tag="PingMe抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/icon.png"
-response if ${url} ~= /^https:\/\/api\\.pingmeapp\\.net\/app\/getInviteCode/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/pingme.js") with tag="PingMe邀请码", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/icon.png"
+request if ${url} ~= /^https:\/\/api\.pingmeapp\.net\/app\/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/pingme.js") with tag="PingMe抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/icon.png"
+response if ${url} ~= /^https:\/\/api\.pingmeapp\.net\/app\/getInviteCode/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/pingme.js") with tag="PingMe邀请码", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/icon.png"
 cron "25 8 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/pingme.js") with tag="PingMe签到与5次视频", timeout=600, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/icon.png"
 
 [MITM]
