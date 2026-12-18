@@ -4,9 +4,12 @@
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png
 #!loon_version=3.5.1(983)
 
+[Argument]
+capture_ck = switch,true,tag=自动抓取CK（关掉后不再抓取/更新CK）
+
 [Script]
-request if ${url} ~= /^https:\/\/api\.wetalkapp\.com\/app\/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/wetalk.js") with tag="WeTalk抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png"
-response if ${url} ~= /^https:\/\/api\.wetalkapp\.com\/app\/getInviteCode/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/wetalk.js") with tag="WeTalk邀请码", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png"
+request if ${capture_ck} == true && ${url} ~= /^https:\/\/api\.wetalkapp\.com\/app\/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/wetalk.js") with tag="WeTalk抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png"
+response if ${capture_ck} == true && ${url} ~= /^https:\/\/api\.wetalkapp\.com\/app\/getInviteCode/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/wetalk.js") with tag="WeTalk邀请码", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png"
 cron "55 8 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/wetalk.js") with tag="WeTalk签到与5次视频", timeout=600, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/wetalk/icon.png"
 
 [MITM]
