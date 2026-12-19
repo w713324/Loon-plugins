@@ -1,6 +1,6 @@
 // PingMe签到
 // 作者：w713324
-// 版本日期: 2026-12-19 22:59:11
+// 版本日期: 2026-12-19 23:16:00
 // 打开「我的」页自动保存登录参数，每天定时签到并领取视频奖励，支持多账号。
 
 const APP = 'PingMe';
@@ -127,7 +127,7 @@ const canWork = info => !!(info && (info.isallowcheckin || info.isallowvideobonu
 // 查余额并选出口：记住的出口、直连、默认各试一次，哪个允许做任务用哪个
 async function probeBalance(id, account, accounts) {
   const routes = [];
-  [account.route, 'DIRECT', undefined].forEach(r => { if (routes.indexOf(r) < 0) routes.push(r); });
+  [(typeof $argument !== 'undefined' && $argument && $argument.exit_policy) || undefined, account.route, 'DIRECT', undefined].forEach(r => { if (routes.indexOf(r) < 0) routes.push(r); });
   let fallback = null, fallbackRoute, lastError = null;
   for (const route of routes) {
     account.route = route;
