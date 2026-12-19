@@ -1,6 +1,6 @@
 // 闲鱼去广告
 // 作者：w713324
-// 版本日期: 2026-12-19 23:59:18
+// 版本日期: 2026-12-19 16:12:50
 // 按接口清理开屏、弹窗、金刚区、信息流广告与各页推广入口，开关在 Loon 插件设置里。
 // 防御式写法：结构对不上就原样放行，绝不弄崩响应。
 
@@ -19,7 +19,7 @@ const opt = {
 
 const AD_WORDS = /广告|推广|advert|promo|banner|popup|弹窗|浮窗|红包雨|抽奖/i;
 const AI_WORDS = /ai助手|ai助理|智能助手|aiapps|ai_apps|buyer\.agent|assistant/i;
-const TOP_DROP = ['集市', '圈子', '回收'];
+const TOP_DROP = ['集市', '圈子', '回收', '服务代办'];
 const MY_DROP = /活动|任务中心|签到|红包|推广|广告|banner|金币|赚钱|借钱|贷款|保险/i;
 const PUB_DROP = /ai|推广|广告|一键转卖|帮卖|寄卖|回收/i;
 const DETAIL_REC = /同类|相似|推荐|猜你喜欢|related|recommend/i;
@@ -60,31 +60,50 @@ function sweep(node, drop) {
   return node;
 }
 
+function titleOf(node) {
+  if (!node || typeof node !== 'object') return '';
+  if (node.showInfo && typeof node.showInfo.title === 'string') return node.showInfo.title.trim();
+  for (const k of ['title', 'name', 'text', 'label']) {
+    if (typeof node[k] === 'string') return node[k].trim();
+  }
+  return '';
+}
+
+// 首页头部真实结构（2026-12-20 抓包确认）：
+// circle.list: data.headList[] 顶部栏目、data.circleList[] 首页标签，标题在 showInfo.title，另有 data.next 同构副本
+// home.nextfresh: data.homeTopList[0] / data.widgetReturnDO 为金刚区（sectionType=kingkongDo，
+//   widgets[].widgetDO.channelDOList[] 为入口），data.sections[] 为信息流商品不能动
 function cleanHome(data) {
+  (function walk(node) {
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (!node || typeof node !== 'object') return;
+    for (const k of Object.keys(node)) {
+      const v = node[k];
+      if (k === 'headList' && Array.isArray(v) && opt.topBar) {
+        node[k] = v.filter(it => !TOP_DROP.includes(titleOf(it)));
+      } else if (k === 'circleList' && Array.isArray(v) &&
+                 opt.homeTabs.length && opt.homeTabs[0] !== '全部') {
+        node[k] = v.filter(it => opt.homeTabs.includes(titleOf(it)));
+      } else if (k === 'homeTopList' && Array.isArray(v) && opt.kingKong) {
+        node[k] = v.filter(it => !/kingkong/i.test(String(it && it.sectionType || '')) &&
+          !KK_WORDS.test(labelOf(it)));
+      } else if (k === 'widgetReturnDO' && v && typeof v === 'object' && opt.kingKong &&
+                 /kingkong/i.test(String(v.sectionType || ''))) {
+        node[k] = {};
+      } else if (k === 'channelDOList' && Array.isArray(v) && opt.kingKong) {
+        node[k] = [];
+      } else {
+        walk(v);
+      }
+    }
+  })(data);
   sweep(data, item => {
     const label = labelOf(item);
     if (AD_WORDS.test(label)) return true;
     if (opt.kingKong && KK_WORDS.test(label)) return true;
-    if (opt.topBar && TOP_DROP.includes(label.trim())) return true;
+    if (opt.topBar && TOP_DROP.includes(titleOf(item))) return true;
     return false;
   });
-  if (opt.homeTabs.length && opt.homeTabs[0] !== '全部') {
-    (function filterTabs(node) {
-      if (Array.isArray(node)) {
-        const titles = node.map(n => (n && typeof n === 'object') ? labelOf(n).trim() : '');
-        const hit = titles.filter(t => opt.homeTabs.includes(t)).length;
-        if (hit >= 2 && titles.every(t => t && t.length <= 8)) {
-          for (let i = node.length - 1; i >= 0; i--) {
-            if (!opt.homeTabs.includes(titles[i])) node.splice(i, 1);
-          }
-          return;
-        }
-        node.forEach(filterTabs);
-      } else if (node && typeof node === 'object') {
-        Object.values(node).forEach(filterTabs);
-      }
-    })(data);
-  }
 }
 
 function cleanByWords(data, words) {
