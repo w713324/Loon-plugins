@@ -1,5 +1,6 @@
 #!name=腾讯视频去广告
 #!desc=腾讯视频净化：去除开屏、片头和暂停广告及首页信息流广告，精简详情页和个人中心，按版本自动改底栏。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!date=2026-12-19 23:04:06
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png
 #!loon_version=3.5.1(983)
