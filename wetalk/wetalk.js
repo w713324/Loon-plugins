@@ -134,7 +134,7 @@ function wtError(err) {
 function wtRequest(account, path, extra) {
   const p = wtSigned(account, extra);
   const query = Object.keys(p).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`).join('&');
-  return new Promise((resolve, reject) => $httpClient.get({ url: WT_HOST + path + '?' + query, headers: wtHeaders(account) }, (err, resp, body) => { if (err) { reject(new Error(String(err))); return; } resp = { statusCode: resp.status, body }; try { resolve((() => {
+  return new Promise((resolve, reject) => $httpClient.get({ policy: account.policy || undefined, url: WT_HOST + path + '?' + query, headers: wtHeaders(account) }, (err, resp, body) => { if (err) { reject(new Error(String(err))); return; } resp = { statusCode: resp.status, body }; try { resolve((() => {
     let obj;
     try { obj = JSON.parse(resp.body || '{}'); } catch (_) { throw new Error(`HTTP ${resp.statusCode}，响应不是 JSON`); }
     if (resp.statusCode !== 200) throw new Error(`HTTP ${resp.statusCode}`);
@@ -160,7 +160,23 @@ function wtAmount(result, fallback) {
   return fallback;
 }
 
-async function wtBalance(id, account, store) { return wtRequest(account, 'queryBalanceAndBonus'); }
+async function wtBalance(id, account, store) {
+  const tries = [];
+  if (account.policy) tries.push(account.policy);
+  tries.push('DIRECT', undefined);
+  let last = null, lastErr = null;
+  for (const pol of tries) {
+    if (tries.indexOf(pol) !== tries.lastIndexOf(pol) && pol !== undefined) continue;
+    account.policy = pol;
+    try {
+      const r = await wtRequest(account, 'queryBalanceAndBonus');
+      last = r;
+      if (r.isallowcheckin || r.isallowvideobonus !== false) { store[id].policy = pol; wtSave(store); return r; }
+    } catch (e) { lastErr = e; if (e.code !== 100008 && pol !== 'DIRECT') continue; }
+  }
+  if (last) { store[id].policy = account.policy; wtSave(store); return last; }
+  throw lastErr || new Error('查余额失败');
+}
 async function wtExecute(id, account, store) {
   const label = account.label || id;
   const messages = [];
@@ -176,7 +192,7 @@ async function wtExecute(id, account, store) {
   let videoOK = 0;
   let videoCoins = 0;
   if (before.isallowvideobonus === false) {
-    messages.push(`视频：${before.notallowvideobonusreason || '当前不可领取，跳过无效请求'}`);
+    try { const r = await wtRequest(account, 'videoBonus'); videoOK++; videoCoins += Number(wtAmount(r, before.videobonus)) || 0; messages.push(`视频 1/5：+${videoCoins} Coins（强制尝试成功）`); } catch (e) { messages.push(`视频：${before.notallowvideobonusreason || '当前不可领取'}（强制尝试：${wtError(e)}）`); }
   } else for (let i = 1; i <= WT_VIDEO_COUNT; i++) {
     try {
       const result = await wtRequest(account, 'videoBonus');
