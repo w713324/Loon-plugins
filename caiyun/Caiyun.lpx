@@ -1,5 +1,6 @@
 #!name=彩云天气去广告
 #!desc=彩云天气净化：去除会员/一日卡弹窗、首页与地图页广告卡位、SVIP引导卡、开屏活动位，页面精简开关自选。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!date=2026-12-19 23:04:06
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/caiyun/icon.png
 #!loon_version=3.5.1
