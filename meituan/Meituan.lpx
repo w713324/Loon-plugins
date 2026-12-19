@@ -1,5 +1,6 @@
 #!name=美团去广告
 #!desc=美团净化：去除开屏广告、首页横幅与信息流、我的页推荐、搜索热词，隐藏视频与小团AI标签，开关自选。插件语法为 Loon 3.5.1+ 新版 Rewrite 语法，纯 jq 实现无外部脚本。
+#!date=2026-12-19 23:04:06
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png
 #!loon_version=3.5.1(978)
