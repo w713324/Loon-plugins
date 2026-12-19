@@ -1,5 +1,6 @@
 #!name=闲鱼去广告
 #!desc=闲鱼净化：去除开屏、全局弹窗、首页金刚区、搜索/详情/消息页 AI 及信息流广告。开关在 Loon 插件设置里，也可在闲鱼「我的 → 去广告设置」里点选。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!date=2026-12-19 23:04:06
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/xianyu/icon.png
 #!loon_version=3.5.1(983)
