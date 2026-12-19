@@ -1,5 +1,6 @@
 #!name=PingMe签到
 #!desc=PingMe 每日签到与视频奖励：打开「我的」页自动抓 CK，每天 08:25 自动签到+5次视频奖励，支持多账号。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!date=2026-12-19 23:04:06
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/pingme/icon.png
 #!loon_version=3.5.1(983)
