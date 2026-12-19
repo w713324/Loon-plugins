@@ -1,6 +1,6 @@
 // WeTalk签到
 // 作者：w713324
-// 版本日期: 2026-12-19 22:47:00
+// 版本日期: 2026-12-19 22:59:11
 // 打开「我的」页自动保存登录参数，每天定时签到并领取视频奖励，支持多账号。
 
 const APP = 'WeTalk';
@@ -59,7 +59,7 @@ const box = {
 const loadAccounts = () => box.read(BOX_ACCOUNTS, {});
 const saveAccounts = accounts => box.write(BOX_ACCOUNTS, accounts);
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const notify = (subtitle, body) => $notification.post(APP + '签到', subtitle, body || '');
+const notify = (subtitle, body) => { console.log('[' + APP + '签到] ' + subtitle + (body ? '\n' + body : '')); $notification.post(APP + '签到', subtitle, body || ''); };
 
 // ---------- 参数与签名 ----------
 function parseQuery(text) {
