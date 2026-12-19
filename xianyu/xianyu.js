@@ -1,17 +1,18 @@
 // 闲鱼去广告
 // 作者：w713324
-// 版本日期: 2026-12-20 00:12:59
+// 版本日期: 2026-12-20 00:19:20
 // 按接口清理开屏、弹窗、金刚区、信息流广告与各页推广入口，开关在 Loon 插件设置里。
 // 防御式写法：结构对不上就原样放行，绝不弄崩响应。
 
 const args = (typeof $argument === 'object' && $argument) || {};
+const on = v => v !== false && v !== 'false' && v !== 0;
 const opt = {
-  topBar: args.clean_top_bar !== false,
-  kingKong: args.home_kk !== false,
-  search: args.clean_search !== false,
-  detailRec: args.clean_detail_rec === true,
-  my: args.clean_my !== false,
-  publish: args.clean_pub !== false,
+  topBar: on(args.clean_top_bar),
+  kingKong: on(args.home_kk),
+  search: on(args.clean_search),
+  detailRec: args.clean_detail_rec === true || args.clean_detail_rec === 'true',
+  my: on(args.clean_my),
+  publish: on(args.clean_pub),
   homeTabs: typeof args.home_tabs === 'string' && args.home_tabs.trim()
     ? args.home_tabs.split('/').map(s => s.trim()).filter(Boolean)
     : ['关注', '推荐', '新发']
@@ -145,6 +146,7 @@ function handle(api, data) {
     const obj = JSON.parse(body);
     if (!obj || typeof obj !== 'object' || !('data' in obj)) return $done({});
     obj.data = handle(api, obj.data);
+    console.log('[闲鱼去广告] ' + api + ' 已处理');
     $done({ body: JSON.stringify(obj) });
   } catch (e) {
     $done({});
