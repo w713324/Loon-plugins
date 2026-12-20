@@ -1,6 +1,6 @@
 // 美的服务签到
 // 作者：w713324
-// 版本日期: 2026-12-20 09:45:52
+// 版本日期: 2026-12-20 09:51:46
 // 打开美的服务小程序自动保存登录态，每天定时签到，登录态过期自动刷新。
 
 const NAME = '美的服务签到';
@@ -90,7 +90,7 @@ function post(url, payload, acc) {
       'User-Agent': UA
     },
     body: JSON.stringify(payload || {}),
-    timeout: 20
+    timeout: 60
   };
   return new Promise((resolve, reject) => {
     $httpClient.post(options, (err, resp, body) => {
