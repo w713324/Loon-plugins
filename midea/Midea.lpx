@@ -1,6 +1,6 @@
 #!name=美的服务签到
 #!desc=美的服务小程序每日签到：打开小程序自动抓 CK，每天 09:10 自动签到，登录态过期自动刷新。插件语法为 Loon 3.5.1+ 新版 Script 语法。
-#!date=2026-12-20 09:51:46
+#!date=2026-12-20 10:00:27
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/icon.png
 #!loon_version=3.5.1(983)
@@ -13,9 +13,9 @@ DOMAIN,mcsp.midea.com,PROXY
 DOMAIN,mcsp-api.midea.com,PROXY
 
 [Script]
-response if ${capture_ck} == true && ${url} ~= /^https?:\/\/mcsp\.midea\.com\/api\/cms_bff\/mcsp-uc-mvip-bff\/app\/login\/wx\/mini\/getLoginInfo\.do/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/midea.js?v=20261220095146") with tag="美的服务抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/icon.png"
-request if ${capture_ck} == true && ${url} ~= /^https?:\/\/(?:mcsp|mcsp-api)\.midea\.com\/api\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/midea.js?v=20261220095146") with tag="美的服务抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/icon.png"
-cron "10 9 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/midea.js?v=20261220095146") with tag="美的服务签到", timeout=600, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/icon.png"
+response if ${capture_ck} == true && ${url} ~= /^https?:\/\/mcsp\.midea\.com\/api\/cms_bff\/mcsp-uc-mvip-bff\/app\/login\/wx\/mini\/getLoginInfo\.do/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/midea.js?v=20261220100027") with tag="美的服务抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/icon.png"
+request if ${capture_ck} == true && ${url} ~= /^https?:\/\/(?:mcsp|mcsp-api)\.midea\.com\/api\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/midea.js?v=20261220100027") with tag="美的服务抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/icon.png"
+cron "10 9 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/midea.js?v=20261220100027") with tag="美的服务签到", timeout=600, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/midea/icon.png"
 
 [MITM]
 hostname = mcsp.midea.com, mcsp-api.midea.com
