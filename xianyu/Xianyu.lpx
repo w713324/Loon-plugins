@@ -1,6 +1,6 @@
 #!name=闲鱼去广告
 #!desc=闲鱼净化：去除开屏、全局弹窗、首页金刚区、搜索/详情/消息页 AI 及信息流广告，开关在 Loon 插件设置里。插件语法为 Loon 3.5.1+ 新版 Script 语法。
-#!date=2026-12-20 00:19:20
+#!date=2026-12-21 11:16:46
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/xianyu/icon.png
 #!loon_version=3.5.1(983)
@@ -15,6 +15,25 @@ clean_pub = switch,true,tag=精简发布面板
 home_tabs = input,"关注/推荐/新发",tag=首页保留标签（用/分隔，全部=不精简）
 
 [Rule]
+AND,((DOMAIN-SUFFIX,goofish.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.goofish.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,g-acs.m.goofish.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+DOMAIN,amdc.m.goofish.com,REJECT-NO-DROP
+DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP
+DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
+IP-CIDR,47.246.103.9/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,47.246.103.10/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.113.10/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.113.219/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.14.161/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.34.147/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.113.36/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.9.241/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.121.221/32,REJECT-NO-DROP,no-resolve
+URL-REGEX,"^https?:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/amdc\/mobileDispatch",REJECT-NO-DROP
+URL-REGEX,"^https?:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/amdc\/mobileDispatch",REJECT-NO-DROP
+URL-REGEX,"^https?:\/\/amdc\.m\.(?:taobao|goofish)\.com(?::[0-9]+)?\/amdc\/mobileDispatch",REJECT-NO-DROP
+DOMAIN-SUFFIX,goofish.com,DIRECT
 DOMAIN,adashx.m.taobao.com,REJECT
 DOMAIN,adashxgc.ut.taobao.com,REJECT
 DOMAIN,h-adashx.ut.taobao.com,REJECT
@@ -28,7 +47,7 @@ DOMAIN,amdc.alipay.com,REJECT
 ^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.(?:idle\.idleadv\.scene\.restore|idle\.mini\.game\.recommend\.user\.profile)\/ mock-response-body data-type=text data="{\"api\":\"\",\"data\":{},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200
 
 [Script]
-response if ${url} ~= /^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.(?:taobao\.idlecommerce\.splash\.(?:async\.)?ads|taobao\.idlehome\.home\.(?:nextfresh|circle\.list)|taobao\.idle\.local\.home|taobao\.idle\.user\.strategy\.(?:list|get)|idle\.user\.page\.my\.adapter|taobao\.idle\.item\.buy\.feeds|taobao\.idle\.awesome\.detail\.unit|taobao\.idlemtopsearch\.(?:search|search\.shade|item\.search\.activate|search\.activate\.(?:tablist|trendlist)|search\.discover)|taobao\.idle\.ai\.apps\.(?:buyer\.agent\.gray|abtest\.buyer\.assistant\.hit\.check)|taobao\.idlemessage\.(?:super\.top\.session\.query|session\.sync|profile\.notice\.list)|taobao\.idle\.publish\.button\.list)\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/xianyu/xianyu.js?v=20261220001920", {${clean_top_bar}, ${home_kk}, ${clean_search}, ${clean_detail_rec}, ${clean_my}, ${clean_pub}, ${home_tabs}}) with tag="闲鱼去广告", requires_body=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/xianyu/icon.png"
+response if ${url} ~= /^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.(?:taobao\.idlecommerce\.splash\.(?:async\.)?ads|taobao\.idlehome\.home\.(?:nextfresh|circle\.list)|taobao\.idle\.local\.home|taobao\.idle\.user\.strategy\.(?:list|get)|idle\.user\.page\.my\.adapter|taobao\.idle\.item\.buy\.feeds|taobao\.idle\.awesome\.detail\.unit|taobao\.idlemtopsearch\.(?:search|search\.shade|item\.search\.activate|search\.activate\.(?:tablist|trendlist)|search\.discover)|taobao\.idle\.ai\.apps\.(?:buyer\.agent\.gray|abtest\.buyer\.assistant\.hit\.check)|taobao\.idlemessage\.(?:super\.top\.session\.query|session\.sync|profile\.notice\.list)|taobao\.idle\.publish\.button\.list)\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/xianyu/xianyu.js?v=20261221111646", {${clean_top_bar}, ${home_kk}, ${clean_search}, ${clean_detail_rec}, ${clean_my}, ${clean_pub}, ${home_tabs}}) with tag="闲鱼去广告", requires_body=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/xianyu/icon.png"
 
 [MITM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com
