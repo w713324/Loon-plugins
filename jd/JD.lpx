@@ -1,5 +1,6 @@
 #!name=京东去广告
-#!desc=京东净化：去除开屏广告、首页弹窗、悬浮气泡/角标轮播与运营资源位，开关在 Loon 插件设置里。版本日期: 2026-12-21 13:47:59 13:47:59
+#!desc=京东净化：去除开屏广告、首页弹窗、悬浮气泡/角标轮播与运营资源位，开关在 Loon 插件设置里。版本日期: 2026-12-21 13:49:42
+#!date=2026-12-21 13:49:42
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/jd/icon.png
 #!loon_version=3.5.1(983)
@@ -15,7 +16,7 @@ search = switch,true,tag=去搜索框热词
 barrage = switch,true,tag=去弹幕/直播浮层
 
 [Script]
-response if ${url} ~= /^https?:\/\/api\.m\.jd\.com\/.*functionId=(start|homeAreaPop|videoHb_newCustomerHbLayer|cornerCarousel|getBubbleInfo|hourOrder_entrance_bubble|resources_delivery|universalResourceDetail|universalResourceAvailable|welcomeHome|personinfoBusiness|jdDiscoveryFloorWithList|searchBoxWord|barrageQuery|video_authorLiveInfo)(&|$)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/jd/jd.js?v=20261221134759", {${splash}, ${popup}, ${bubble}, ${resource}, ${mine}, ${discovery}, ${search}, ${barrage}}) with tag="京东去广告", requires_body=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/jd/icon.png"
+response if ${url} ~= /^https?:\/\/api\.m\.jd\.com\/.*functionId=(start|homeAreaPop|videoHb_newCustomerHbLayer|cornerCarousel|getBubbleInfo|hourOrder_entrance_bubble|resources_delivery|universalResourceDetail|universalResourceAvailable|welcomeHome|personinfoBusiness|jdDiscoveryFloorWithList|searchBoxWord|barrageQuery|video_authorLiveInfo)(&|$)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/jd/jd.js?v=20261221134942", {${splash}, ${popup}, ${bubble}, ${resource}, ${mine}, ${discovery}, ${search}, ${barrage}}) with tag="京东去广告", requires_body=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/jd/icon.png"
 
 [MITM]
 hostname = api.m.jd.com
