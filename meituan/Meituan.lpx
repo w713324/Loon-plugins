@@ -1,6 +1,6 @@
 #!name=美团去广告
-#!desc=美团净化：去除开屏广告、首页横幅与信息流、我的页推荐、搜索热词，隐藏视频与小团AI标签，开关自选。插件语法为 Loon 3.5.1+ 新版 Rewrite 语法，纯 jq 实现无外部脚本。
-#!date=2026-12-19 23:04:06
+#!desc=美团净化：去除开屏广告、首页横幅与信息流、我的页推荐、搜索热词，隐藏视频与小团AI标签，酒店/机票/火车页只留搜索框，开关自选。插件语法为 Loon 3.5.1+ 新版语法，以纯 jq 为主。
+#!date=2026-12-21 11:11:37
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png
 #!loon_version=3.5.1(978)
@@ -15,6 +15,7 @@ search = switch,true,tag=搜索热词
 tabs = switch,true,tag=隐藏视频与小团标签
 ai_badge = switch,true,tag=AI助手角标
 cart_banner = switch,true,tag=购物车顶部横幅
+travel = switch,true,tag=酒店/机票/火车页精简
 
 [Rule]
 DOMAIN,shark-mt.meituan.com,REJECT
@@ -77,5 +78,14 @@ response if ${search} == true && ${url} ~= /^https?:\/\/apimobile\.meituan\.com\
 response if ${search} == true && ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\//i then response.json.jq(`if (.data|type)=="object" then .data |= ((if (.segmentsV2|type)=="array" then .segmentsV2 |= map(if (type=="object") and (.hotwordSegments|type)=="array" then (.hotwordSegments |= map(select((type!="object") or ((.pageName as $n | ["EntranceHotwordsV2Hotwords","EntranceHotwordsV2ContentCard"] | index($n)) == null)))) | select(.hotwordSegments|length>0) else . end) else . end) | (if (.aiSearchBubble|type)=="object" and (.aiSearchBubble.bubbleTexts|type)=="array" then .aiSearchBubble.bubbleTexts=[] else . end)) else . end`)
 request if ${url} ~= /^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\//i then reject
 
+request if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/channel\/strategic\/adBanner/i then reject(200, "{\"successful\":true,\"code\":\"20000\",\"message\":\"OK\",\"data\":{\"bizType\":\"1\",\"subBizType\":\"1001\",\"adMode\":\"1\",\"adInfos\":[]}}")
+request if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/api\/altas\/delivery\/queryTrafficDiscountInfo/i then reject(200, "{\"status\":0,\"message\":\"成功\",\"data\":{\"code\":401,\"message\":\"结果为空\",\"deliveryBasicInfo\":{},\"deliveryContentList\":[]}}")
+request if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/channel\/strategic\/bottom-bar\/assist/i then reject(200, "{\"successful\":true,\"code\":\"20000\",\"message\":\"OK\",\"data\":{}}")
+response if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com(?::443)?\/naruto\/hotel\/core\/router\/poiinfo\/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.results?|type)=="array" then .results |= map(if (try (.data.data|type) catch null)=="object" then .data.data |= ((if (.navigation?|type)=="object" then del(.navigation.liveInfo) else . end) | (if .im.title?=="问一问" then del(.im) else . end)) else . end) else . end`)
+
+[Script]
+request if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/channel\/homepage\/(accommodation|traffic)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan-travel.js?v=20261221111137") with tag="美团酒店交通页请求精简", timeout=10, requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
+response if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/channel\/homepage\/(accommodation|traffic)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan-travel.js?v=20261221111137") with tag="美团酒店交通页响应精简", timeout=10, requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
+
 [MITM]
-hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, httpdns.meituan.com, httpdnsmultiapi.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapivip.meituan.com
+hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, apihotel.meituan.com, httpdns.meituan.com, httpdnsmultiapi.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapivip.meituan.com
