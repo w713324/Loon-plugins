@@ -1,5 +1,5 @@
 // 京东去广告
-// 版本日期: 2026-12-21 13:45:22
+// 版本日期: 2026-12-21 13:47:59
 // 作者: w713324
 (function () {
   var args = {};
@@ -23,6 +23,18 @@
     emptyData(); if (obj.result !== undefined) { obj.result = Array.isArray(obj.result) ? [] : {}; changed = true; }
   } else if ((fn === 'resources_delivery' || fn === 'universalResourceDetail' || fn === 'universalResourceAvailable') && on('resource', true)) {
     emptyData();
+  } else if (fn === 'welcomeHome' && on('popup', true)) {
+    if (obj.popMessage) { obj.popMessage = 0; changed = true; }
+  } else if (fn === 'personinfoBusiness' && on('mine', true)) {
+    if (Array.isArray(obj.floors)) { var before=obj.floors.length; obj.floors=obj.floors.filter(function(f){return !/banner|activity|promo|ad_|advert|member|plus/i.test(JSON.stringify(f).slice(0,300));}); if(obj.floors.length!==before) changed=true; }
+  } else if (fn === 'jdDiscoveryFloorWithList' && on('discovery', true)) {
+    if (obj.indexBanner && obj.indexBanner.length) { obj.indexBanner=[]; changed=true; }
+    if (obj.backgroundImg) { obj.backgroundImg=''; changed=true; }
+    if (obj.backgroundImgConfig) { obj.backgroundImgConfig.backgroundImg=''; obj.backgroundImgConfig.backgroundImgBlack=''; changed=true; }
+  } else if (fn === 'searchBoxWord' && on('search', true)) {
+    obj={}; changed=true;
+  } else if ((fn === 'barrageQuery' || fn === 'video_authorLiveInfo') && on('barrage', true)) {
+    if (obj.result !== undefined) { obj.result={}; changed=true; } emptyData();
   }
   if (!changed) { $done({}); return; }
   var out = JSON.stringify(obj);
