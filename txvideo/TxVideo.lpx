@@ -1,6 +1,6 @@
 #!name=腾讯视频去广告
 #!desc=腾讯视频净化：去除开屏、片头和暂停广告及首页信息流广告，精简详情页和个人中心，按版本自动改底栏，兼容 9.05.06 与 9.04.66。插件语法为 Loon 3.5.1+ 新版 Script 语法。
-#!date=2026-12-22 18:48:07
+#!date=2026-12-22 18:55:40
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png
 #!loon_version=3.5.1(983)
@@ -9,42 +9,43 @@
 tabbar = select,"自动","好片","首页+会员+我的","全部",tag=底栏样式
 
 [Rule]
-AND,((DOMAIN,i.video.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,iacc.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,i.video.qq.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,iacc.qq.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,pbaccess.video.qq.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,tpbaccess.video.qq.com),(PROTOCOL,QUIC)),REJECT
-AND,((DOMAIN,config.ab.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,rdelivery.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,l.qq.com),(NOT,((DOMAIN,fairplay.l.qq.com))),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,config.ab.qq.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,rdelivery.qq.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,l.qq.com),(NOT,((DOMAIN,fairplay.l.qq.com))),(PROTOCOL,QUIC)),REJECT
 DOMAIN,i.video.qq.com,DIRECT
 DOMAIN,iacc.qq.com,DIRECT
 DOMAIN,pbaccess.video.qq.com,DIRECT
 DOMAIN,tpbaccess.video.qq.com,DIRECT
 DOMAIN,config.ab.qq.com,DIRECT
+DOMAIN,tab.video.qq.com,DIRECT
 DOMAIN,rdelivery.qq.com,DIRECT
-IP-CIDR,119.29.29.98/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,61.181.203.226/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,119.29.29.98/32,REJECT,no-resolve
+IP-CIDR,61.181.203.226/32,REJECT,no-resolve
 IP-CIDR,113.108.28.233/32,REJECT,no-resolve
-DOMAIN,iacc.stgw.qq.com,REJECT-NO-DROP
-DOMAIN,tacc.video.qq.com,REJECT-NO-DROP
-DOMAIN,v6-accvideo.wns.qq.com,REJECT-NO-DROP
-DOMAIN,accvideo.wns.qq.com,REJECT-NO-DROP
-DOMAIN,disp-qryapi.3g.qq.com,REJECT-NO-DROP
-DOMAIN,pgdt.gtimg.cn,REJECT-NO-DROP
-DOMAIN,pgdt.ugdtimg.com,REJECT-NO-DROP
-DOMAIN,adsmind.gdtimg.com,REJECT-NO-DROP
-DOMAIN,adsmind.ugdtimg.com,REJECT-NO-DROP
-DOMAIN,iacc.rec.qq.com,REJECT-NO-DROP
-DOMAIN,dp3.qq.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,gdt.qq.com,REJECT-NO-DROP
-DOMAIN,qzs.gdtimg.com,REJECT-NO-DROP
-DOMAIN,wa.gtimg.com,REJECT-NO-DROP
-DOMAIN,ugd.gtimg.com,REJECT-NO-DROP
-DOMAIN,review.gdtimg.com,REJECT-NO-DROP
-DOMAIN,amsweb-cdn-gz-1258344696.file.myqcloud.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,tanx.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,reachmax.cn,REJECT-NO-DROP
-DOMAIN-SUFFIX,miaozhen.com,REJECT-NO-DROP
+DOMAIN,iacc.stgw.qq.com,REJECT
+DOMAIN,tacc.video.qq.com,REJECT
+DOMAIN,v6-accvideo.wns.qq.com,REJECT
+DOMAIN,accvideo.wns.qq.com,REJECT
+DOMAIN,disp-qryapi.3g.qq.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,pgdt.ugdtimg.com,REJECT
+DOMAIN,adsmind.gdtimg.com,REJECT
+DOMAIN,adsmind.ugdtimg.com,REJECT
+DOMAIN,iacc.rec.qq.com,REJECT
+DOMAIN,dp3.qq.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN,qzs.gdtimg.com,REJECT
+DOMAIN,wa.gtimg.com,REJECT
+DOMAIN,ugd.gtimg.com,REJECT
+DOMAIN,review.gdtimg.com,REJECT
+DOMAIN,amsweb-cdn-gz-1258344696.file.myqcloud.com,REJECT
+DOMAIN-SUFFIX,tanx.com,REJECT
+DOMAIN-SUFFIX,reachmax.cn,REJECT
+DOMAIN-SUFFIX,miaozhen.com,REJECT
 
 [Rewrite]
 ^http:\/\/119\.29\.29\.98(?::[0-9]+)?\/ reject
@@ -53,9 +54,9 @@ DOMAIN-SUFFIX,miaozhen.com,REJECT-NO-DROP
 ^https?:\/\/video-(?:mobile-tech|public)-1258344701\.shiply-cdn\.qq\.com\/reshub\/qqvideo\/(?:app_cold_launch_home_splash_|ams_immediate_wns\/) reject
 
 [Script]
-request if ${url} ~= /^https?:\/\/(?:i|t?pbaccess)\.video\.qq\.com(?:\/(?:trpc\.[^?]*)?)?(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad.js?v=20261222184807", {${tabbar}}) with tag="腾讯视频请求去广告", requires_body=true, binary_body_mode=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
-response if ${url} ~= /^https?:\/\/(?:i\.video\.qq\.com\/[^?]*|(?:t?pbaccess)\.video\.qq\.com(?:\/(?:trpc\.[^?]*)?)?|iacc\.qq\.com\/[^?]*|config\.ab\.qq\.com\/tab\/(?:GetTabRemoteConfig|GetTabToggle))(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad.js?v=20261222184807", {${tabbar}}) with tag="腾讯视频二进制去广告", requires_body=true, binary_body_mode=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
-response if ${url} ~= /^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad.js?v=20261222184807", {${tabbar}}) with tag="腾讯视频配置去广告", requires_body=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
+request if ${url} ~= /^https?:\/\/(?:i|t?pbaccess)\.video\.qq\.com(?:\/(?:trpc\.[^?]*)?)?(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad.js?v=20261222185540", {${tabbar}}) with tag="腾讯视频请求去广告", requires_body=true, binary_body_mode=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
+response if ${url} ~= /^https?:\/\/(?:i\.video\.qq\.com\/[^?]*|(?:t?pbaccess)\.video\.qq\.com(?:\/(?:trpc\.[^?]*)?)?|iacc\.qq\.com\/[^?]*|(?:config\.ab|tab\.video)\.qq\.com\/tab\/(?:GetTabRemoteConfig|GetTabToggle))(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad.js?v=20261222185540", {${tabbar}}) with tag="腾讯视频二进制去广告", requires_body=true, binary_body_mode=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
+response if ${url} ~= /^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/txvideoad.js?v=20261222185540", {${tabbar}}) with tag="腾讯视频配置去广告", requires_body=true, timeout=10, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icon.png"
 
 [MITM]
-hostname = i.video.qq.com, pbaccess.video.qq.com, tpbaccess.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com, *.l.qq.com, -fairplay.l.qq.com, ossgw.alicdn.com, video-mobile-tech-1258344701.shiply-cdn.qq.com, video-public-1258344701.shiply-cdn.qq.com
+hostname = i.video.qq.com, tab.video.qq.com, pbaccess.video.qq.com, tpbaccess.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com, *.l.qq.com, -fairplay.l.qq.com, ossgw.alicdn.com, video-mobile-tech-1258344701.shiply-cdn.qq.com, video-public-1258344701.shiply-cdn.qq.com
