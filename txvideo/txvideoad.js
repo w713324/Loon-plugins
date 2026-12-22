@@ -1,4 +1,4 @@
-// 版本日期: 2026-12-22 18:48:07
+// 版本日期: 2026-12-22 18:55:40
 // 腾讯视频去广告：开屏/弹窗/信息流净化，底栏样式按版本自动适配。
 (() => {
   function parseArgs(raw) {
@@ -52,7 +52,7 @@
   const APP_VER = appVersion();
   const IS_OLD_APP = APP_VER > 0 && APP_VER <= OLD_MAX;
   // tabbar 没填 / 填「自动」：9.04.66 及以前 → 首页+会员+我的（精简模式）；之后的版本 → 好片
-  const TAB_ARG = (ARGS.tabbar == null || /^\s*(?:自动|auto)?\s*$/i.test(ARGS.tabbar)) ? (IS_OLD_APP ? "首页+会员+我的" : "好片") : String(ARGS.tabbar);
+  const TAB_ARG = (ARGS.tabbar == null || /^\s*(?:自动|auto)?\s*$/i.test(ARGS.tabbar)) ? "首页+会员+我的" : String(ARGS.tabbar);
   const TAB_HAOPIAN = /好片/.test(TAB_ARG);
   const HAOPIAN_TYPE = 18;
   const HAOPIAN_ICON = "https://raw.githubusercontent.com/w713324/Loon-plugins/main/txvideo/icons/haopian_";
@@ -1291,7 +1291,20 @@
     const entry = concat([lenField(1, keyB), lenField(2, concat([lenField(1, utf8(tabCutJson(""))), ev(16), ev(TAB_CUT_EXP_ID), lenField(4, keyB)]))]);
     return concat([u8, lenField(3, entry)]);
   }
+  function onAbConfigJson(raw) {
+    // tab.video.qq.com 同名接口是 JSON 版 AB 配置：补 simple_mode_config 底栏裁剪开关
+    if (!ENABLE_CUT_TABS) return null;
+    let o;
+    try { o = JSON.parse(text(raw, 0, raw.length)); } catch (x) { return null; }
+    if (!o || typeof o !== "object" || !o.data || typeof o.data !== "object") return null;
+    const cur = o.data[TAB_CUT_KEY];
+    const want = tabCutJson(cur && typeof cur.value === "string" ? cur.value : "");
+    if (cur && cur.value === want) return null;
+    o.data[TAB_CUT_KEY] = { value: want, condition_id: 11276, exp_data: null, key: TAB_CUT_KEY };
+    return utf8(JSON.stringify(o));
+  }
   function onAbConfig(raw) {
+    if (raw[0] === 0x7b) return onAbConfigJson(raw);
     let u8 = raw, gz = false;
     if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
     const top = parse(u8, 0, u8.length);
@@ -1463,7 +1476,7 @@
         if (host === "i.video.qq.com") r = onTrpcResponse(b);
         else if (isPbHost) r = onPbAccessResponse(b, cleanPath);
         else if (host === "iacc.qq.com") r = onIacc(b);
-        else if (host === "config.ab.qq.com") {
+        else if (host === "config.ab.qq.com" || host === "tab.video.qq.com") {
           const ua = getHeaderCaseInsensitive($request && $request.headers, "user-agent");
           if (!ua || /live4iphone|qqlive/i.test(ua)) {
             if (cleanPath.endsWith("/tab/GetTabRemoteConfig")) r = onAbConfig(b);
