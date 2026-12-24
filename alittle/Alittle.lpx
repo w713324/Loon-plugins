@@ -1,0 +1,23 @@
+#!name=一点点奶茶签到
+#!desc=一点点奶茶（alittleTea+）小程序每日签到：打开小程序「我的」或签到页自动抓 CK，每天 08:38 自动签到，含连签奖励、自动补签、订阅保持50积分与分享积分（周上限100），token 失效自动刷新。完善资料领100积分默认关。版本日期: 2026-12-24 17:41:25。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!date=2026-12-24 17:41:25
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/alittle/icon.png
+#!loon_version=3.5.1(983)
+#!tag=签到
+
+[Argument]
+capture_ck = switch,true,tag=自动抓取CK（关掉后不再抓取/更新CK）
+auto_resign = switch,true,tag=自动补签（只消耗已有补签次数）
+share_task = switch,true,tag=分享积分任务（周上限100积分）
+auto_profile = switch,false,tag=完善资料领100积分（会改昵称/生日等资料，默认关）
+
+[Rule]
+DOMAIN,crmapi.alittle-group.cn,PROXY
+
+[Script]
+request if ${capture_ck} == true && ${url} ~= /^https:\/\/crmapi\.alittle-group\.cn\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/alittle/alittle.js?v=20261224174125") with tag="一点点奶茶抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/alittle/icon.png"
+cron "38 8 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/alittle/alittle.js?v=20261224174125", {${auto_resign}, ${share_task}, ${auto_profile}}) with tag="一点点奶茶签到", timeout=600, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/alittle/icon.png"
+
+[MITM]
+hostname = crmapi.alittle-group.cn
