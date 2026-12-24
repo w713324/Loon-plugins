@@ -1,0 +1,21 @@
+#!name=特来电签到
+#!desc=特来电小程序每日签到：先在小程序「我的 → 签到」选奖品并开始打卡，再进签到页一次自动抓 CK，每天 08:45 自动签当前打卡挑战，凭证自动刷新。版本日期: 2026-12-24 17:48:00。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!date=2026-12-24 17:48:00
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/teld/icon.png
+#!loon_version=3.5.1(983)
+#!tag=签到
+
+[Argument]
+capture_ck = switch,true,tag=自动抓取CK（关掉后不再抓取/更新CK）
+
+[Rule]
+DOMAIN,sgi.teld.cc,PROXY
+DOMAIN,sgi.teld.cn,PROXY
+
+[Script]
+request if ${capture_ck} == true && ${url} ~= /^https:\/\/sgi\.teld\.(cn|cc)\/api\/[Ii]nvoke/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/teld/teld.js?v=20261224174800") with tag="特来电抓CK", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/teld/icon.png"
+cron "45 8 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/teld/teld.js?v=20261224174800") with tag="特来电签到", timeout=600, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/teld/icon.png"
+
+[MITM]
+hostname = sgi.teld.cc, sgi.teld.cn
