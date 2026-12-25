@@ -1,0 +1,16 @@
+#!name=TikTok链接跳转
+#!desc=TikTok净化跳转：点分享链接时拦截网页，自动跳转到证书版 TikTok 打开作品，不再被导去 App Store。需开启 MitM 并信任证书。装有商店版时通用链接会先打开商店版，本插件只处理落到 Safari 的链接。
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/tiktok-jump/icon.png
+#!date=2026-12-25 09:35:00
+
+[Argument]
+enable = switch,true,tag=【跳转】分享链接跳证书版
+
+[Script]
+request if ${url} ~= /^https:\/\/(?:www|m)\.tiktok\.com\/@[^\/]+\/(?:video|photo)\/\d+/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/tiktok-jump/tiktok-jump.js?v=20261225093500", {${enable}}) with tag="TikTok-作品页跳转", img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/tiktok-jump/icon.png"
+response if ${url} ~= /^https:\/\/(?:vm|vt)\.tiktok\.com\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/tiktok-jump/tiktok-jump.js?v=20261225093500", {${enable}}) with tag="TikTok-短链跳转", img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/tiktok-jump/icon.png"
+response if ${url} ~= /^https:\/\/(?:www|m)\.tiktok\.com\/@[^\/]+\/(?:video|photo)\/\d+/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/tiktok-jump/tiktok-jump.js?v=20261225093500", {${enable}}) with tag="TikTok-作品页兜底", img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/tiktok-jump/icon.png"
+
+[MITM]
+hostname = vm.tiktok.com, vt.tiktok.com, www.tiktok.com, m.tiktok.com
