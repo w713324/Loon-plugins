@@ -1,6 +1,6 @@
-// 版本日期: 2026-12-25 09:36:01
+// 版本日期: 2026-12-25 09:36:47
 // TikTok 分享链接跳转证书版：请求层 mock 跳转页 / 短链响应层整页替换，不让真实网页 JS 跑起来抢跳 App Store
-// 微信内置浏览器会拦自动 scheme 跳转（meta refresh / location.href），微信内改大按钮点按触发（用户手势）
+// 自动跳转：meta refresh + iframe + a.click + location 多重触发，微信内也尽量自动（微信拦非白名单 scheme，按钮仅作兜底）
 (function () {
   var arg = {};
   try { arg = typeof $argument === 'string' ? JSON.parse($argument) : ($argument || {}); } catch (e) {}
@@ -15,24 +15,20 @@
 
   function page(id) {
     var scheme = 'snssdk1233://aweme/detail/' + id;
-    var head = '<!doctype html><html><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width,initial-scale=1">';
-    var btn = '<a href="' + scheme + '" style="display:inline-block;background:#000;color:#fff;' +
-      'font-size:22px;padding:18px 44px;border-radius:12px;text-decoration:none">在 TikTok 中打开</a>';
-    if (inWeChat) {
-      // 微信拦自动跳转：不发 meta refresh / 自动脚本，只靠点按手势触发 scheme
-      return head + '<title>打开 TikTok</title></head>' +
-        '<body style="font-family:-apple-system;text-align:center;padding-top:34vh;margin:0">' +
-        btn +
-        '<p style="color:#888;font-size:15px;margin-top:28px;line-height:1.7">点上面按钮没反应时<br>点右上角 ··· → 在浏览器打开<br>就会自动跳到 TikTok</p>' +
-        '</body></html>';
-    }
-    return head +
+    var s = JSON.stringify(scheme);
+    return '<!doctype html><html><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<meta http-equiv="refresh" content="0;url=' + scheme + '">' +
       '<title>正在打开 TikTok…</title></head>' +
-      '<body style="font-family:-apple-system;text-align:center;padding-top:40vh;margin:0">' +
-      btn +
-      '<script>location.href=' + JSON.stringify(scheme) + ';</script>' +
+      '<body style="font-family:-apple-system;text-align:center;padding-top:38vh;margin:0">' +
+      '<a id="go" href="' + scheme + '" style="display:inline-block;background:#000;color:#fff;' +
+      'font-size:22px;padding:18px 44px;border-radius:12px;text-decoration:none">在 TikTok 中打开</a>' +
+      (inWeChat ? '<p style="color:#888;font-size:15px;margin-top:28px;line-height:1.7">没自动跳时点上面按钮<br>还不行就点右上角 ··· → 在浏览器打开</p>' : '') +
+      '<script>(function(){var u=' + s + ';' +
+      'try{var f=document.createElement("iframe");f.style.display="none";f.src=u;document.body.appendChild(f);}catch(e){}' +
+      'setTimeout(function(){try{document.getElementById("go").click();}catch(e){}},120);' +
+      'setTimeout(function(){try{location.href=u;}catch(e){}},350);' +
+      '})();</script>' +
       '</body></html>';
   }
   function idFrom(s) {
