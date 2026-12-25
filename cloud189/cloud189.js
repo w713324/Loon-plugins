@@ -1,12 +1,12 @@
 // 天翼云盘签到
 // 作者：w713324
-// 版本日期: 2026-12-25 15:20:00
-// 打开天翼云盘 App 一次自动保存登录态（SessionKey），每天 09:05 自动签到领空间。
-// 签到接口 mkt/userSign.action，响应 XML，resultTip 为奖励文案。
+// 版本日期: 2026-12-25 15:23:54
+// 签到接口强制验 Signature（密钥只在登录响应里），所以抓 CK 改为：在 App 里手动签到一次时，
+// 保存那次 userSign 请求的完整 url+headers，每天 09:05 原样重放（服务端不严验 Date 新鲜度，已实测）。
+// result=1 签到成功，result=-1 今日已签；400 签名失效时提示手动签到一次重新抓取。
 
 const NAME = '天翼云盘签到';
-const AUTH_KEY = 'zhu_cloud189_auth';
-const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+const AUTH_KEY = 'zhu_cloud189_sign_req';
 
 const store = {
   read() { try { return JSON.parse($persistentStore.read(AUTH_KEY) || '{}') || {}; } catch (e) { return {}; } },
@@ -15,81 +15,46 @@ const store = {
 const log = (s) => console.log('[' + NAME + '] ' + s);
 const notify = (sub, body) => { log(sub + (body ? '\n' + body : '')); $notification.post(NAME, sub, body || ''); };
 
-function header(headers, name) {
-  if (!headers) return '';
-  for (const k of Object.keys(headers)) {
-    if (k.toLowerCase() === name) return headers[k];
-  }
-  return '';
-}
-
 function capture() {
-  const sk = header($request.headers, 'sessionkey');
-  if (!sk) return;
+  const url = String($request.url || '');
+  if (!/\/mkt\/userSign\.action/i.test(url)) return;
+  const headers = {};
+  const src = $request.headers || {};
+  for (const k of Object.keys(src)) {
+    if (/^(host|content-length|connection)$/i.test(k)) continue;
+    headers[k] = src[k];
+  }
   const old = store.read();
-  const q = {};
-  const qs = String($request.url || '').split('?')[1] || '';
-  qs.split('&').forEach(p => {
-    const i = p.indexOf('=');
-    if (i > 0) q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
-  });
-  const auth = {
-    sessionkey: sk,
-    clientSn: q.clientSn || old.clientSn || '',
-    version: q.version || old.version || '12.0.0',
-    osVersion: q.osVersion || old.osVersion || '18.7'
-  };
-  store.write(auth);
-  if (old.sessionkey !== sk) notify('CK 已保存', '每天 09:05 自动签到');
-  else log('CK 已更新');
-}
-
-function uuid() {
-  return 'xxxxxxxxxxxx4xxxyxxxxxxxxxxxxxxx'.replace(/[xy]/g, c => {
-    const r = Math.random() * 16 | 0;
-    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-  }).toUpperCase();
+  store.write({ url, headers, savedAt: Date.now() });
+  if (!old.url) notify('签到请求已保存', '每天 09:05 自动签到');
+  else log('签到请求已更新');
 }
 
 function run() {
-  const auth = store.read();
-  if (!auth.sessionkey) {
-    notify('缺少 CK', '请打开天翼云盘 App 一次自动保存登录态');
+  const saved = store.read();
+  if (!saved.url || !saved.headers) {
+    notify('缺少签到请求', '请在天翼云盘 App 里手动签到一次，自动保存完整请求');
     return Promise.resolve();
   }
-  const params = [
-    'clientType=TELEIPHONE',
-    'version=' + encodeURIComponent(auth.version || '12.0.0'),
-    'model=iPhone',
-    'osFamily=iOS',
-    'osVersion=' + encodeURIComponent(auth.osVersion || '18.7')
-  ];
-  if (auth.clientSn) params.push('clientSn=' + encodeURIComponent(auth.clientSn));
-  const url = 'https://api.cloud.189.cn/mkt/userSign.action?' + params.join('&');
-  const headers = {
-    'SessionKey': auth.sessionkey,
-    'X-Request-ID': uuid(),
-    'Date': new Date().toUTCString(),
-    'Accept': '*/*',
-    'Accept-Language': 'zh-cn',
-    'User-Agent': UA
-  };
   return new Promise((resolve) => {
-    $httpClient.get({ url, headers }, (err, resp, data) => {
+    $httpClient.get({ url: saved.url, headers: saved.headers, node: 'DIRECT' }, (err, resp, data) => {
       if (err) {
         notify('签到失败', String(err).slice(0, 120));
         return resolve();
       }
+      const status = resp && resp.status;
       const body = String(data || '');
       const tip = (body.match(/<resultTip>([^<]*)<\/resultTip>/) || [])[1] || '';
       const result = (body.match(/<result>([^<]*)<\/result>/) || [])[1] || '';
-      log('HTTP ' + (resp && resp.status) + ' result=' + result + ' tip=' + tip);
-      if (tip) {
+      log('HTTP ' + status + ' result=' + result + ' tip=' + tip);
+      if (status === 400 || /InvalidSessionKey|sessionSignatureCheck/i.test(body)) {
+        notify('签名已失效', '请在 App 里手动签到一次重新抓取');
+      } else if (result === '-1') {
+        notify('今日已签到', tip || '今天已经签过了');
+      } else if (result === '1' || tip) {
         notify(/已签|重复/.test(tip) ? '今日已签到' : '签到成功', tip);
-      } else if (/session|登录|失效|invalid/i.test(body)) {
-        notify('CK 已失效', '请打开天翼云盘 App 一次重新保存登录态');
       } else {
-        notify('签到失败', ('HTTP ' + (resp && resp.status) + ' ' + body.replace(/<[^>]+>/g, ' ').trim()).slice(0, 120));
+        notify('签到失败', ('HTTP ' + status + ' ' + body.replace(/<[^>]+>/g, ' ').trim()).slice(0, 120));
       }
       resolve();
     });
@@ -97,7 +62,7 @@ function run() {
 }
 
 if (typeof $request !== 'undefined' && $request) {
-  try { capture(); } catch (e) { log('CK 保存失败：' + e.message); }
+  try { capture(); } catch (e) { log('保存失败：' + e.message); }
   $done({});
 } else {
   run().then(() => $done({}), () => $done({}));
