@@ -1,0 +1,22 @@
+#!name=菜鸟去广告
+#!desc=菜鸟净化：去除首页与信息流广告位、搜索热词推广、首页弹窗、底部运营区与广告曝光点击上报，积分营销位可自选关闭，开关自选。纯 jq 实现无外部脚本。版本日期: 2026-12-25 12:36:25
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/cainiao/icon.png
+#!date=2026-12-25 12:36:25
+
+[Argument]
+ads = switch,true,tag=【广告】首页/信息流广告位与搜索热词
+popup = switch,true,tag=【弹窗】首页弹窗
+bottom = switch,true,tag=【精简】首页底部运营区
+market = switch,false,tag=【精简】积分/果酱营销位
+tracking = switch,true,tag=【上报】广告曝光/点击上报
+
+[Rewrite]
+response if ${ads} == true && ${url} ~= /^https:\/\/[^\/]*\.cainiao\.com\/gw\/mtop\.cainiao\.(guoguo\.nbnetflow\.ads|guoguo\.tdwxgateway\.ads\.show)/i then response.json.jq(`if (.data|type)=="object" then .data |= map_values(if type=="array" then [] else . end) else . end`)
+response if ${popup} == true && ${url} ~= /^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch/i then response.json.jq(`if (.data.data.modalList.data.data.items|type)=="array" then .data.data.modalList.data.data.items |= map(if type=="object" and has("adsShowDTOList") then .adsShowDTOList=[] else . end) else . end`)
+response if ${bottom} == true && ${url} ~= /^https:\/\/home-bff-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.home\.v90\.bottom\.area/i then response.json.jq(`if (.data.operation_bottom_list|type)=="array" then .data.operation_bottom_list=[] else . end`)
+response if ${market} == true && ${url} ~= /^https:\/\/longquan-mtop\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent/i then response.json.jq(`if (.data.result.placeContentMap|type)=="object" then .data.result.placeContentMap |= map_values(if type=="object" and has("contentList") then .contentList=[] else . end) else . end`)
+request if ${tracking} == true && ${url} ~= /^https:\/\/[^\/]*\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.ads\.(expose|click)\.reply/i then reject
+
+[MITM]
+hostname = netflow-mtop.cainiao.com, netflow-reply-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, home-bff-mtop.cainiao.com, longquan-mtop.cainiao.com
