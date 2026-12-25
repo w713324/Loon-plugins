@@ -1,0 +1,22 @@
+#!name=网页去广告
+#!desc=网页净化：去除 Pornhub 与 MissAV 网页版横幅、贴片、弹窗、直播推广与广告上报，保留正片播放，开关自选。纯 jq 实现无外部脚本。版本日期: 2026-12-25 20:15:31
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/web-ads/icon.png
+#!date=2026-12-25 20:15:31
+
+[Argument]
+pornhub = switch,true,tag=【Pornhub】横幅/贴片/弹窗广告
+missav = switch,true,tag=【MissAV】弹窗/直播推广/广告 SDK
+tracking = switch,true,tag=【上报】广告追踪上报
+
+[Rewrite]
+response if ${pornhub} == true && ${url} ~= /^https:\/\/[^\/]*\.pornhub\.com\/_xa\/ads(_batch)?(\?|$)/i then response.json.jq(`{}`)
+request if ${pornhub} == true && ${url} ~= /^https:\/\/[^\/]*\.trafficjunky\.(com|net)\//i then reject(200)
+request if ${pornhub} == true && ${url} ~= /^https:\/\/ei\.phncdn\.com\/.*outstream-ad\.js/i then reject(200)
+request if ${missav} == true && ${url} ~= /^https:\/\/[^\/]*\.tsyndicate\.com\//i then reject(200)
+request if ${missav} == true && ${url} ~= /^https:\/\/[^\/]*\.(greentrafsa|myavlive|mayzaent)\.com\//i then reject(200)
+request if ${missav} == true && ${url} ~= /^https:\/\/missav\.ai\/pop(\?|\/|$)/i then reject(200)
+request if ${tracking} == true && ${url} ~= /^https:\/\/[^\/]*\.etahub\.com\//i then reject(200)
+
+[MITM]
+hostname = *.pornhub.com, *.trafficjunky.com, *.trafficjunky.net, ei.phncdn.com, *.tsyndicate.com, *.greentrafsa.com, *.myavlive.com, *.mayzaent.com, missav.ai, *.etahub.com
