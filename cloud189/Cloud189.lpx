@@ -1,30 +1,21 @@
 #!name=天翼云盘去广告
-#!desc=天翼云盘净化：去除开屏广告、页面横幅、首页皮肤横幅、轮播广告与「我的」页推荐位，附每日签到领空间（在 App 里手动签到一次自动保存完整请求，每天 09:05 自动重放签到），开关自选。去广告纯 jq 实现。版本日期: 2026-12-25 15:23:54
+#!desc=天翼云盘净化：去除开屏广告、页面横幅、首页皮肤横幅、轮播广告与「我的」页推荐位，开关自选。纯 jq 实现。版本日期: 2026-12-25 15:29:16
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189/icon.png
-#!date=2026-12-25 15:23:54
+#!date=2026-12-25 15:29:16
 #!loon_version=3.5.1(983)
-#!tag=去广告,签到
+#!tag=去广告
 
 [Argument]
 splash = switch,true,tag=【广告】开屏广告
 banner = switch,true,tag=【广告】页面横幅/皮肤横幅/轮播广告
 mypage = switch,true,tag=【精简】「我的」页推荐位
-checkin = switch,true,tag=【签到】每日签到领空间
-capture_ck = switch,true,tag=【签到】自动抓取CK（关掉后不再抓取/更新CK）
-
-[Rule]
-DOMAIN,api.cloud.189.cn,PROXY
 
 [Rewrite]
 response if ${splash} == true && ${url} ~= /^https:\/\/api\.cloud\.189\.cn\/guns\/getOpenscreenBanners\.action/i then response.json.jq(`if (.data|type)=="object" then .data |= map_values(if type=="array" then [] else . end) elif (.data|type)=="array" then .data=[] else . end`)
 request if ${splash} == true && ${url} ~= /^https?:\/\/cloud\.189\.cn\/include\/splash\/splashconfig\.xml/i then reject(200)
 response if ${banner} == true && ${url} ~= /^https:\/\/api\.cloud\.189\.cn\/guns\/(getPageBanners|getHomePageSkinBanner|getCarouselAds)\.action/i then response.json.jq(`if (.data|type)=="object" then .data |= map_values(if type=="array" then [] else . end) elif (.data|type)=="array" then .data=[] else . end`)
 response if ${mypage} == true && ${url} ~= /^https:\/\/api\.cloud\.189\.cn\/guns\/getMyPageRecommendedPositionList\.action/i then response.json.jq(`if (.data|type)=="object" then .data |= map_values(if type=="array" then [] else . end) elif (.data|type)=="array" then .data=[] else . end`)
-
-[Script]
-request if ${capture_ck} == true && ${url} ~= /^https:\/\/api\.cloud\.189\.cn\/mkt\/userSign\.action/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189/cloud189.js?v=20261225152354") with tag="天翼云盘抓CK", img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189/icon.png"
-cron "5 9 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189/cloud189.js?v=20261225152354") with tag="天翼云盘签到", timeout=600, enable=${checkin}, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189/icon.png"
 
 [MITM]
 hostname = api.cloud.189.cn, cloud.189.cn
