@@ -1,0 +1,17 @@
+#!name=高德地图去广告
+#!desc=高德地图净化：去除开屏广告与我的页推广素材，开关自选。纯 jq 实现无外部脚本。版本日期: 2026-12-25 15:40:36
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/amap/icon.png
+#!date=2026-12-25 15:40:36
+
+[Argument]
+splash = switch,true,tag=【广告】开屏广告
+promo = switch,true,tag=【精简】我的页推广素材
+
+[Rewrite]
+response if ${splash} == true && ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen/i then response.json.jq(`.result="false" | .data={}`)
+request if ${splash} == true && ${url} ~= /^https:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt/i then reject(200)
+request if ${promo} == true && ${url} ~= /^https:\/\/faas-image\.amap\.com\/shaolin\/images\/building_ad\//i then reject(200)
+
+[MITM]
+hostname = m5.amap.com, amap-aos-info-nogw.amap.com, faas-image.amap.com
