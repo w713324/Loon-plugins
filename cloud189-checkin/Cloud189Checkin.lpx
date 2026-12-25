@@ -1,0 +1,21 @@
+#!name=天翼云盘签到
+#!desc=天翼云盘签到：每日签到领空间。在 App 里手动签到一次自动保存完整请求，每天 09:05 自动重放签到，开关自选。出口在「代理指向的策略」里选 DIRECT。版本日期: 2026-12-25 15:29:16
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189-checkin/icon.png
+#!date=2026-12-25 15:29:16
+#!loon_version=3.5.1(983)
+#!tag=签到
+
+[Argument]
+checkin = switch,true,tag=【签到】每日签到领空间
+capture_ck = switch,true,tag=【签到】自动抓取CK（关掉后不再抓取/更新CK）
+
+[Rule]
+DOMAIN,api.cloud.189.cn,PROXY
+
+[Script]
+request if ${capture_ck} == true && ${url} ~= /^https:\/\/api\.cloud\.189\.cn\/mkt\/userSign\.action/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189-checkin/cloud189.js?v=20261225152916") with tag="天翼云盘抓CK", img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189-checkin/icon.png"
+cron "5 9 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189-checkin/cloud189.js?v=20261225152916") with tag="天翼云盘签到", timeout=600, enable=${checkin}, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/cloud189-checkin/icon.png"
+
+[MITM]
+hostname = api.cloud.189.cn
