@@ -1,6 +1,6 @@
 // 天翼云盘签到
 // 作者：w713324
-// 版本日期: 2026-12-25 15:29:16
+// 版本日期: 2026-12-26 14:54:19
 // 签到接口强制验 Signature（密钥只在登录响应里），所以抓 CK 改为：在 App 里手动签到一次时，
 // 保存那次 userSign 请求的完整 url+headers，每天 09:05 原样重放（服务端不严验 Date 新鲜度，已实测）。
 // result=1 签到成功，result=-1 今日已签；400 签名失效时提示手动签到一次重新抓取。
@@ -51,10 +51,11 @@ function run() {
         notify('签名已失效', '请在 App 里手动签到一次重新抓取');
       } else if (result === '-1') {
         notify('今日已签到', tip || '今天已经签过了');
-      } else if (result === '1' || tip) {
-        notify(/已签|重复/.test(tip) ? '今日已签到' : '签到成功', tip);
+      } else if (result === '1') {
+        notify('签到成功', tip);
       } else {
-        notify('签到失败', ('HTTP ' + status + ' ' + body.replace(/<[^>]+>/g, ' ').trim()).slice(0, 120));
+        // result 不是 1/-1 就不算签上，哪怕带了 tip 也如实报失败，避免假签到
+        notify('签到失败', (tip || ('HTTP ' + status + ' ' + body.replace(/<[^>]+>/g, ' ').trim())).slice(0, 120));
       }
       resolve();
     });
