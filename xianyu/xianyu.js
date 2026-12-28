@@ -1,6 +1,6 @@
 // 闲鱼去广告
 // 作者：w713324
-// 版本日期: 2026-12-20 00:19:20
+// 版本日期: 2026-12-28 11:11:47
 // 按接口清理开屏、弹窗、金刚区、信息流广告与各页推广入口，开关在 Loon 插件设置里。
 // 防御式写法：结构对不上就原样放行，绝不弄崩响应。
 
@@ -13,6 +13,7 @@ const opt = {
   detailRec: args.clean_detail_rec === true || args.clean_detail_rec === 'true',
   my: on(args.clean_my),
   publish: on(args.clean_pub),
+  msgRec: on(args.clean_msg_rec),
   homeTabs: typeof args.home_tabs === 'string' && args.home_tabs.trim()
     ? args.home_tabs.split('/').map(s => s.trim()).filter(Boolean)
     : ['关注', '推荐', '新发']
@@ -130,6 +131,18 @@ function handle(api, data) {
   }
   if (/user\.page\.my\.adapter/.test(api)) { if (opt.my) cleanByWords(data, MY_DROP); return data; }
   if (/publish\.button/.test(api)) { if (opt.publish) cleanByWords(data, PUB_DROP); return data; }
+  if (/idle\.playboy\.recommend/.test(api)) {
+    // 消息页底部「你感兴趣」推荐玩家：scene=msg 的条目去掉，其他场景保留
+    if (opt.msgRec && data && Array.isArray(data.recommends)) {
+      data.recommends = data.recommends.filter(it => {
+        const m = String(it && it.trackParams && it.trackParams.trackInfo || '')
+          .match(/(?:^|%26|&)scene(?:%3D|=)([A-Za-z0-9_]+)/);
+        return !!m && m[1] !== 'msg';
+      });
+      if (!data.recommends.length && Array.isArray(data.needDecryptKeys)) data.needDecryptKeys = [];
+    }
+    return data;
+  }
   if (/idlemessage/.test(api)) { cleanByWords(data, AI_WORDS); return data; }
   if (/user\.strategy/.test(api)) { cleanByWords(data, /popup|弹窗|浮窗|运营/i); return data; }
   sweep(data, item => AD_WORDS.test(labelOf(item)));
