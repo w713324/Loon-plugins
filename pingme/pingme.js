@@ -1,6 +1,6 @@
 // PingMe签到
 // 作者：w713324
-// 版本日期: 2026-12-19 23:16:00
+// 版本日期: 2026-12-28 11:11:47
 // 打开「我的」页自动保存登录参数，每天定时签到并领取视频奖励，支持多账号。
 
 const APP = 'PingMe';
@@ -104,7 +104,7 @@ function buildHeaders(account) {
 // ---------- 接口调用 ----------
 function callApi(account, api, extra) {
   const options = { url: API_BASE + api + '?' + buildQuery(account, extra), headers: buildHeaders(account) };
-  if (account.route) options.policy = account.route;
+  if (account.route) options.node = account.route;
   return new Promise((resolve, reject) => {
     $httpClient.get(options, (err, resp, body) => {
       if (err) return reject(new Error(String(err)));
@@ -127,7 +127,7 @@ const canWork = info => !!(info && (info.isallowcheckin || info.isallowvideobonu
 // 查余额并选出口：记住的出口、直连、默认各试一次，哪个允许做任务用哪个
 async function probeBalance(id, account, accounts) {
   const routes = [];
-  [(typeof $argument !== 'undefined' && $argument && $argument.exit_policy) || undefined, account.route, 'DIRECT', undefined].forEach(r => { if (routes.indexOf(r) < 0) routes.push(r); });
+  [(typeof $argument !== 'undefined' && $argument && typeof $argument.exit_policy === 'string' && $argument.exit_policy.trim()) || undefined, account.route, 'DIRECT', undefined].forEach(r => { if (routes.indexOf(r) < 0) routes.push(r); });
   let fallback = null, fallbackRoute, lastError = null;
   for (const route of routes) {
     account.route = route;
@@ -160,7 +160,7 @@ const amountOf = (result, fallback) =>
 async function runAccount(id, account, accounts) {
   const lines = [];
   const before = await probeBalance(id, account, accounts);
-  lines.push('出口：' + (account.route === 'DIRECT' ? '直连' : '默认') + '，余额 ' + before.balance + ' Coins');
+  lines.push('出口：' + (account.route === 'DIRECT' ? '直连' : account.route || '默认') + '，余额 ' + before.balance + ' Coins');
 
   if (before.isallowcheckin) {
     try {
@@ -219,7 +219,12 @@ async function runAll() {
   const reports = [];
   for (let i = 0; i < ids.length; i++) {
     try { reports.push(await runAccount(ids[i], accounts[ids[i]], accounts)); }
-    catch (e) { reports.push((accounts[ids[i]].name || ids[i]) + '\n执行失败：' + e.message + '\n冷启动 App 进「我的」页更新 CK 后再试'); }
+    catch (e) {
+      const reason = e.retcode !== undefined
+        ? '请求失败（retcode ' + e.retcode + '）：' + e.message + '\n冷启动 App 进「我的」页更新 CK 后再试'
+        : '网络请求失败：' + e.message + '（检查 Loon 运行状态与出口策略，非 CK 失效）';
+      reports.push((accounts[ids[i]].name || ids[i]) + '\n' + reason);
+    }
     if (i + 1 < ids.length) await pause(3000);
   }
   notify('完成（' + ids.length + ' 个账号）', reports.join('\n——————\n'));
@@ -246,7 +251,8 @@ function captureFromRequest() {
     savedAt: Date.now()
   };
   saveAccounts(accounts);
-  notify(isNew ? 'CK 已保存' : 'CK 已更新', accounts[id].name + '\n共 ' + Object.keys(accounts).length + ' 个账号');
+  if (isNew) notify('CK 已保存', accounts[id].name + '\n共 ' + Object.keys(accounts).length + ' 个账号');
+  else console.log('[' + APP + '签到] CK 已静默更新：' + accounts[id].name);
 }
 
 function captureInviteCode() {
