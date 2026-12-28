@@ -1,6 +1,6 @@
 // WeTalk签到
 // 作者：w713324
-// 版本日期: 2026-12-22 11:44:14
+// 版本日期: 2026-12-28 11:11:47
 // 打开「我的」页自动保存登录参数，每天定时签到并领取视频奖励，支持多账号。
 
 const APP = 'WeTalk';
@@ -219,7 +219,12 @@ async function runAll() {
   const reports = [];
   for (let i = 0; i < ids.length; i++) {
     try { reports.push(await runAccount(ids[i], accounts[ids[i]], accounts)); }
-    catch (e) { reports.push((accounts[ids[i]].name || ids[i]) + '\n执行失败：' + e.message + '\n冷启动 App 进「我的」页更新 CK 后再试'); }
+    catch (e) {
+      const reason = e.retcode !== undefined
+        ? '请求失败（retcode ' + e.retcode + '）：' + e.message + '\n冷启动 App 进「我的」页更新 CK 后再试'
+        : '网络请求失败：' + e.message + '（检查 Loon 运行状态与出口策略，非 CK 失效）';
+      reports.push((accounts[ids[i]].name || ids[i]) + '\n' + reason);
+    }
     if (i + 1 < ids.length) await pause(3000);
   }
   notify('完成（' + ids.length + ' 个账号）', reports.join('\n——————\n'));
@@ -246,7 +251,8 @@ function captureFromRequest() {
     savedAt: Date.now()
   };
   saveAccounts(accounts);
-  notify(isNew ? 'CK 已保存' : 'CK 已更新', accounts[id].name + '\n共 ' + Object.keys(accounts).length + ' 个账号');
+  if (isNew) notify('CK 已保存', accounts[id].name + '\n共 ' + Object.keys(accounts).length + ' 个账号');
+  else console.log('[' + APP + '签到] CK 已静默更新：' + accounts[id].name);
 }
 
 function captureInviteCode() {
