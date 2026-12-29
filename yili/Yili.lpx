@@ -1,0 +1,21 @@
+#!name=活力伊利签到
+#!desc=活力伊利（伊利之家小程序）每日签到：打开小程序首页自动抓 CK，每天 08:47 自动签到，显示日签/连签奖励、本月签到天数、积分与成长值。登录态失效时打开小程序首页一次自动恢复。版本日期: 2026-12-29 23:35:00。插件语法为 Loon 3.5.1+ 新版 Script 语法。
+#!date=2026-12-29 23:35:00
+#!author=w713324
+#!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/yili/icon.png
+#!loon_version=3.5.1(983)
+#!tag=签到
+
+[Argument]
+capture_ck = switch,true,tag=自动抓取CK（关掉后不再抓取/更新CK）
+
+[Rule]
+DOMAIN,msmarket.msx.digitalyili.com,PROXY
+
+[Script]
+request if ${capture_ck} == true && ${url} ~= /^https:\/\/msmarket\.msx\.digitalyili\.com\/gateway\/api\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/yili/yili.js?v=20261229233500") with tag="活力伊利抓CK", img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/yili/icon.png"
+response if ${capture_ck} == true && ${url} ~= /^https:\/\/msmarket\.msx\.digitalyili\.com\/gateway\/api\/auth\//i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/yili/yili.js?v=20261229233500") with tag="活力伊利登录态", requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/yili/icon.png"
+cron "47 8 * * *" then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/yili/yili.js?v=20261229233500") with tag="活力伊利签到", timeout=600, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/yili/icon.png"
+
+[MITM]
+hostname = msmarket.msx.digitalyili.com
