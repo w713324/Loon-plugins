@@ -1,6 +1,6 @@
 #!name=美团去广告
-#!desc=美团净化：去除开屏广告、首页横幅与信息流、我的页推荐、搜索热词，隐藏视频与小团AI标签，酒店/机票/火车页只留搜索框，开关自选。插件语法为 Loon 3.5.1+ 新版语法，以纯 jq 为主。
-#!date=2026-12-21 11:11:37
+#!desc=美团净化：去除开屏广告、首页横幅与信息流、我的页推荐、搜索热词，隐藏视频与小团AI标签，可隐藏首页11个图标与更多服务15个入口，酒店/机票/火车页只留搜索框，开关自选。插件语法为 Loon 3.5.1+ 新版语法，以纯 jq 为主。
+#!date=2027-01-01 16:07:45
 #!author=w713324
 #!icon=https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png
 #!loon_version=3.5.1(978)
@@ -8,6 +8,8 @@
 [Argument]
 splash = switch,true,tag=开屏广告
 home_promo = switch,true,tag=首页会员横幅与皮肤
+home_icons = switch,true,tag=隐藏首页11个图标
+more_services = switch,true,tag=隐藏更多服务15个入口
 feed = switch,true,tag=首页信息流推荐
 mine = switch,true,tag=我的页推荐
 wallet = switch,false,tag=隐藏我的页钱包与工具栏
@@ -67,6 +69,8 @@ IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 
 [Rewrite]
 response if ${home_promo} == true && ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/aggroup\/homepage\/(?:display|moduleRefreshV3)/i then response.json.jq(`if (.data.modules|type)=="array" then .data.modules |= map(select((type!="object") or ((.name as $n | ["indexSimplifiedPromotion","MTSkinChange"] | index($n)) == null))) else . end`)
+response if ${home_icons} == true && ${url} ~= /^https?:\/\/apimobile\.meituan\.com(?::443)?\/aggroup\/homepage\/(?:display|moduleRefreshV3)\/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`def keep_home: if type=="object" then (.id|tostring) as $id | (["400514","20691","20179","21418","21540","21528","4","27","400660","20966","20252"]|index($id))==null else true end; if (try (.data.modules|type) catch "")=="array" then .data.modules |= map(if type=="object" and .name=="cateCategory" and (try (.proxyData.data.homepage|type) catch "")=="array" then .proxyData.data.homepage |= map(select(keep_home)) else . end) else . end`)
+response if ${more_services} == true && ${url} ~= /^https:\/\/apimobile\.meituan\.com(?::443)?\/aggroup\/category\/moreicon\/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`def keep_icon: if type=="object" then (.id|tostring) as $id | (["400514","4","20691","20179","21418","21540","21528","20252","400583","20007","3","20285","20178","21380","400847"]|index($id))==null else true end; if (try (.data.moreCate|type) catch "")=="array" then .data.moreCate |= map(if (try (.displayCates|type) catch "")=="array" and (.displayCates|length)>0 then .displayCates |= map(select(keep_icon)) | select((.displayCates|length)>0) else . end) else . end`)
 response if ${feed} == true && ${url} ~= /^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(gwc_feed1_2265|personalcenter_2154)(?:\?|$)/i then response.json.jq(`if (.data|type)=="array" then .data=[] | .bottom=true | (if (.ext|type)=="object" then .ext.forbidByExp=true else .ext={forbidByExp:true} end) else . end`)
 response if ${splash} == true && ${url} ~= /^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture/i then response.json.jq(`def cleararea($k): if type=="object" then (if (.resourcesMap|type)=="object" and (.resourcesMap[$k]|type)=="array" then .resourcesMap[$k]=[] else . end) | (if (.resource|type)=="object" and (.resource[$k]|type)=="array" then .resource[$k]=[] else . end) else . end; cleararea("startupPicArea") | (if (.data|type)=="object" then .data |= cleararea("startupPicArea") else . end)`)
 response if ${cart_banner} == true && ${url} ~= /^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry/i then response.json.jq(`def cleararea($k): if type=="object" then (if (.resourcesMap|type)=="object" and (.resourcesMap[$k]|type)=="array" then .resourcesMap[$k]=[] else . end) | (if (.resource|type)=="object" and (.resource[$k]|type)=="array" then .resource[$k]=[] else . end) else . end; cleararea("topBannerArea") | (if (.data|type)=="object" then .data |= cleararea("topBannerArea") else . end)`)
@@ -84,8 +88,8 @@ request if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/ch
 response if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com(?::443)?\/naruto\/hotel\/core\/router\/poiinfo\/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.results?|type)=="array" then .results |= map(if (try (.data.data|type) catch null)=="object" then .data.data |= ((if (.navigation?|type)=="object" then del(.navigation.liveInfo) else . end) | (if .im.title?=="问一问" then del(.im) else . end)) else . end) else . end`)
 
 [Script]
-request if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/channel\/homepage\/(accommodation|traffic)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan-travel.js?v=20261221111137") with tag="美团酒店交通页请求精简", timeout=10, requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
-response if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/channel\/homepage\/(accommodation|traffic)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan-travel.js?v=20261221111137") with tag="美团酒店交通页响应精简", timeout=10, requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
+request if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/channel\/homepage\/(accommodation|traffic)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan-travel.js?v=20270101160745") with tag="美团酒店交通页请求精简", timeout=10, requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
+response if ${travel} == true && ${url} ~= /^https:\/\/apihotel\.meituan\.com\/channel\/homepage\/(accommodation|traffic)/i then script("https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/meituan-travel.js?v=20270101160745") with tag="美团酒店交通页响应精简", timeout=10, requires_body=true, img_url="https://raw.githubusercontent.com/w713324/Loon-plugins/main/meituan/icon.png"
 
 [MITM]
 hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, apihotel.meituan.com, httpdns.meituan.com, httpdnsmultiapi.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapivip.meituan.com
